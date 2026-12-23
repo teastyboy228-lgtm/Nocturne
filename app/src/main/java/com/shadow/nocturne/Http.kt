@@ -23,11 +23,11 @@ internal class HttpError(val code: Int) : IOException("HTTP $code") {
 
 /**
  * Представление приложения серверам. MusicBrainz требует в User-Agent название, версию и контакт (почта или адрес
- * сайта), иначе отвечает 503 и может закрыть доступ. ЗАМЕНИТЕ [CONTACT] на свою почту или адрес проекта.
+ * сайта), иначе отвечает 503 и может закрыть доступ.
  */
 internal object NetworkIdentity {
-    const val CONTACT = "nocturne.app@example.com"
-    const val userAgent = "Nocturne/1.0 ( $CONTACT )"
+    const val CONTACT = "https://github.com/teastyboy228-lgtm/Nocturne"
+    const val userAgent = "Nocturne/1.80 ( $CONTACT )"
 
     /** Заменён ли адрес-заглушка на настоящий. */
     val hasContact get() = !CONTACT.endsWith("@example.com")
