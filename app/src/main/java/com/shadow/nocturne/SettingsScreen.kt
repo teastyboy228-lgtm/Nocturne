@@ -1,0 +1,637 @@
+package com.shadow.nocturne
+
+import androidx.compose.material3.TextButton
+import com.shadow.nocturne.ui.theme.NocturnePalette
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
+import androidx.compose.runtime.getValue
+import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
+import androidx.compose.foundation.background
+import androidx.compose.foundation.border
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.ExpandMore
+import androidx.compose.material.icons.filled.ExpandLess
+import androidx.compose.material.icons.automirrored.filled.ArrowBack
+import androidx.compose.material.icons.filled.Check
+import androidx.compose.material3.Icon
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import com.shadow.nocturne.ui.theme.AppTheme
+import com.shadow.nocturne.ui.theme.NocturneColors
+import com.shadow.nocturne.ui.theme.NocturneThemeState
+import com.shadow.nocturne.ui.theme.accentBackground
+import com.shadow.nocturne.ui.theme.softAccentBrush
+import com.shadow.nocturne.ui.theme.cardShape
+
+@Composable
+internal fun SettingsScreen(
+    modifier: Modifier = Modifier,
+    onBack: () -> Unit,
+    onRunDiagnostics: () -> Unit = {},
+    smartMix: Boolean = true,
+    onSmartMixChange: (Boolean) -> Unit = {},
+    shuffleMode: ShuffleMode = ShuffleMode.FAVORITES,
+    onShuffleModeChange: (ShuffleMode) -> Unit = {},
+    onOpenPersonalization: () -> Unit = {},
+    onOpenMetadataFix: () -> Unit = {},
+    onOpenLibraryManager: () -> Unit = {},
+    vm: NocturneViewModel? = null
+) {
+    val context = LocalContext.current
+    var modeListOpen by remember { mutableStateOf(false) }
+    var tab by androidx.compose.runtime.saveable.rememberSaveable { mutableStateOf(0) }
+    var whatsNewOpen by remember { mutableStateOf(false) }
+    if (whatsNewOpen) WhatsNewDialog { whatsNewOpen = false }
+
+    Column(
+        modifier = modifier
+            .verticalScroll(remember(tab) { androidx.compose.foundation.ScrollState(0) })
+            .padding(horizontal = 20.dp, vertical = 12.dp),
+        verticalArrangement = Arrangement.spacedBy(14.dp)
+    ) {
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            Box(
+                modifier = Modifier
+                    .size(40.dp)
+                    .clip(CircleShape)
+                    .background(NocturneColors.PanelRaised)
+                    .clickable(onClick = onBack),
+                contentAlignment = Alignment.Center
+            ) {
+                Icon(
+                    imageVector = Icons.AutoMirrored.Filled.ArrowBack,
+                    contentDescription = "Назад",
+                    tint = NocturneColors.MainText,
+                    modifier = Modifier.size(22.dp)
+                )
+            }
+
+            Spacer(Modifier.width(14.dp))
+
+            Column {
+                Text(
+                    text = "Настройки",
+                    color = NocturneColors.MainText,
+                    fontSize = 24.sp,
+                    fontWeight = FontWeight.Bold
+                )
+                Text(
+                    text = "Версия " + appVersion(context),
+                    color = NocturneColors.SecondaryText,
+                    fontSize = 12.sp
+                )
+            }
+        }
+
+        Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+            listOf("Общие", "Музыка", "Звук", "Данные").forEachIndexed { index, label ->
+                Box(
+                    modifier = Modifier
+                        .weight(1f)
+                        .height(48.dp)
+                        .clip(cardShape(14))
+                        .background(if (tab == index) NocturneColors.PurpleSurface else NocturneColors.PanelRaised)
+                        .clickable { tab = index },
+                    contentAlignment = Alignment.Center
+                ) {
+                    Text(
+                        label,
+                        color = if (tab == index) NocturneColors.Purple else NocturneColors.SecondaryText,
+                        fontSize = 13.sp,
+                        maxLines = 1
+                    )
+                }
+            }
+        }
+
+        if (tab == 0) TextButton(onClick = { whatsNewOpen = true }) {
+            Text("Что нового в этой версии", color = NocturneColors.Purple)
+        }
+
+        if (tab == 0) SettingsSection(title = "ПЕРСОНАЛИЗАЦИЯ") {
+            PersonalizationEntry(onClick = onOpenPersonalization)
+        }
+
+        if (tab == 1) SettingsSection(title = "БИБЛИОТЕКА") {
+          Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .clip(cardShape(18))
+                    .background(NocturneColors.PanelRaised)
+                    .clickable(onClick = onOpenLibraryManager)
+                    .padding(horizontal = 16.dp, vertical = 12.dp),
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                Column(modifier = Modifier.weight(1f)) {
+                    Text(
+                        text = "Управление библиотекой",
+                        color = NocturneColors.MainText,
+                        fontSize = 14.sp,
+                        fontWeight = FontWeight.Medium
+                    )
+                    Text(
+                        text = "Скрытые папки и треки, дубликаты, минимальная длина, громкость треков",
+                        color = NocturneColors.SecondaryText,
+                        fontSize = 11.sp
+                    )
+                }
+            }
+
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .clip(cardShape(18))
+                    .background(NocturneColors.PanelRaised)
+                    .clickable(onClick = onOpenMetadataFix)
+                    .padding(horizontal = 16.dp, vertical = 12.dp),
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                Column(modifier = Modifier.weight(1f)) {
+                    Text(
+                        text = "Заполнить метаданные",
+                        color = NocturneColors.MainText,
+                        fontSize = 14.sp,
+                        fontWeight = FontWeight.Medium
+                    )
+                    Text(
+                        text = "Найти треки без исполнителя, альбома и с «мусором» в названии",
+                        color = NocturneColors.SecondaryText,
+                        fontSize = 11.sp
+                    )
+                }
+            }
+          }
+        }
+
+        if (vm != null) {
+            if (tab == 1) SettingsSection(title = "ТЕКСТЫ ПЕСЕН") { LyricsFolderSettings(vm) }
+            if (tab == 1) SettingsSection(title = "ИСТОЧНИКИ ТЕКСТОВ") { LyricsSourcesSettings(vm) }
+            if (tab == 1) SettingsSection(title = "ЖАНРЫ ИЗ ИНТЕРНЕТА") { OnlineGenreSettings(vm) }
+            if (tab == 1) SettingsSection(title = "DISCOGS") { DiscogsSettings() }
+            if (tab == 1) SettingsSection(title = "LAST.FM") { LastFmSettings() }
+            if (tab == 1) SettingsSection(title = "ОБЛОЖКИ ИЗ ИНТЕРНЕТА") { OnlineCoversSettings(vm) }
+            if (tab == 3) SettingsSection(title = "РЕЗЕРВНАЯ КОПИЯ") { BackupSettings(vm) }
+            if (tab == 2) SettingsSection(title = "ЗВУК ПО ВЫХОДАМ") { OutputProfilesSettings(vm) }
+            if (tab == 2) SettingsSection(title = "КРОССФЕЙД") { CrossfadeSettings(vm) }
+            if (tab == 2) SettingsSection(title = "ГРОМКОСТЬ ТРЕКОВ") { ReplayGainSettings(vm) }
+            if (tab == 0) SettingsSection(title = "ТАКТИЛЬНЫЙ ОТКЛИК") { HapticsSettings(vm) }
+        }
+
+        if (tab == 2) SettingsSection(title = "ВОСПРОИЗВЕДЕНИЕ") {
+          Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .clip(cardShape(18))
+                    .background(NocturneColors.PanelRaised)
+                    .clickable {
+                        modeListOpen = !smartMix
+                        onSmartMixChange(!smartMix)
+                    }
+                    .padding(horizontal = 16.dp, vertical = 12.dp),
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                Column(modifier = Modifier.weight(1f)) {
+                    Text(
+                        text = "Умное перемешивание",
+                        color = NocturneColors.MainText,
+                        fontSize = 14.sp,
+                        fontWeight = FontWeight.Medium
+                    )
+                    Text(
+                        text = "Любимые, обычные и новые треки в заданной пропорции",
+                        color = NocturneColors.SecondaryText,
+                        fontSize = 11.sp
+                    )
+                }
+
+                AppSwitch(
+                    checked = smartMix,
+                    onCheckedChange = {
+                        modeListOpen = it
+                        onSmartMixChange(it)
+                    }
+                )
+            }
+
+            // Режим выбирается из выпадающего списка: он раскрывается при включении и по нажатию на строку режима.
+            androidx.compose.animation.AnimatedVisibility(visible = smartMix) {
+                Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                    Row(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .clip(cardShape(16))
+                            .background(NocturneColors.PanelRaised)
+                            .clickable { modeListOpen = !modeListOpen }
+                            .padding(horizontal = 16.dp, vertical = 12.dp),
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        Column(modifier = Modifier.weight(1f)) {
+                            Text(
+                                text = "Режим: ${shuffleMode.title}",
+                                color = NocturneColors.MainText,
+                                fontSize = 14.sp,
+                                fontWeight = FontWeight.Medium
+                            )
+                            Text(
+                                text = "${shuffleMode.ratioLabel} · любимые : обычные : новые",
+                                color = NocturneColors.SecondaryText,
+                                fontSize = 11.sp
+                            )
+                        }
+
+                        Icon(
+                            imageVector = if (modeListOpen) Icons.Default.ExpandLess else Icons.Default.ExpandMore,
+                            contentDescription = if (modeListOpen) "Свернуть список режимов" else "Выбрать режим",
+                            tint = NocturneColors.SecondaryText
+                        )
+                    }
+
+                    androidx.compose.animation.AnimatedVisibility(visible = modeListOpen) {
+                        Column(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .clip(cardShape(16))
+                                .background(NocturneColors.PanelRaised)
+                        ) {
+                            ShuffleMode.values().forEach { mode ->
+                                val selected = mode == shuffleMode
+
+                                Row(
+                                    modifier = Modifier
+                                        .fillMaxWidth()
+                                        .clickable {
+                                            onShuffleModeChange(mode)
+                                            modeListOpen = false
+                                        }
+                                        .padding(horizontal = 16.dp, vertical = 12.dp),
+                                    verticalAlignment = Alignment.CenterVertically
+                                ) {
+                                    Column(modifier = Modifier.weight(1f)) {
+                                        Text(
+                                            text = "${mode.title}  ·  ${mode.ratioLabel}",
+                                            color = if (selected) NocturneColors.Purple else NocturneColors.MainText,
+                                            fontSize = 14.sp,
+                                            fontWeight = if (selected) FontWeight.SemiBold else FontWeight.Normal
+                                        )
+                                        Text(
+                                            text = when (mode) {
+                                                ShuffleMode.FAVORITES -> "Больше любимых треков"
+                                                ShuffleMode.BALANCED -> "Поровну из каждой группы"
+                                                ShuffleMode.DISCOVERY -> "Больше треков, которые ещё не слушали"
+                                            },
+                                            color = NocturneColors.SecondaryText,
+                                            fontSize = 11.sp
+                                        )
+                                    }
+
+                                    if (selected) {
+                                        Icon(
+                                            imageVector = Icons.Default.Check,
+                                            contentDescription = "Выбран",
+                                            tint = NocturneColors.Purple,
+                                            modifier = Modifier.size(20.dp)
+                                        )
+                                    }
+                                }
+                            }
+
+                            Text(
+                                text = "Любимые — избранное и от 5 прослушиваний · обычные — 1–4 раза · новые — ещё не слушали",
+                                color = NocturneColors.SecondaryText,
+                                fontSize = 11.sp,
+                                modifier = Modifier.padding(horizontal = 16.dp, vertical = 10.dp)
+                            )
+                        }
+                    }
+                }
+            }
+          }
+        }
+
+        if (DiagFeature.ENABLED && tab == 3) SettingsSection(title = "ДИАГНОСТИКА") {
+            val shape = cardShape(18)
+
+            Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                Row(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .clip(shape)
+                        .background(NocturneColors.PanelRaised)
+                        .clickable { LiveRecorder.switchEnabled(!LiveRecorder.enabled) }
+                        .padding(horizontal = 16.dp, vertical = 12.dp),
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    Column(modifier = Modifier.weight(1f)) {
+                        Text(
+                            text = "Запись в реальном времени",
+                            color = NocturneColors.MainText,
+                            fontSize = 14.sp,
+                            fontWeight = FontWeight.Medium
+                        )
+                        Text(
+                            text = "События плеера, переходы, кроссфейд и живые проверки звука пишутся в файл по ходу работы",
+                            color = NocturneColors.SecondaryText,
+                            fontSize = 11.sp
+                        )
+                    }
+
+                    AppSwitch(checked = LiveRecorder.enabled, onCheckedChange = { LiveRecorder.switchEnabled(it) })
+                }
+
+                Row(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .clip(shape)
+                        .background(NocturneColors.PanelRaised)
+                        .clickable {
+                            Thread {
+                                LiveRecorder.flush()
+
+                                val file = LiveRecorder.currentFile()
+
+                                if (file != null && file.exists()) {
+                                    val saved = DiagnosticStorage.save(context, file.readText(), kind = "live-export")
+
+                                    DiagnosticStorage.share(context, saved)
+                                }
+                            }.start()
+                        }
+                        .padding(horizontal = 16.dp, vertical = 12.dp),
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    Column(modifier = Modifier.weight(1f)) {
+                        Text(
+                            text = "Отправить запись сессии",
+                            color = NocturneColors.MainText,
+                            fontSize = 14.sp,
+                            fontWeight = FontWeight.Medium
+                        )
+                        Text(
+                            text = "Файл копируется в «Загрузки/Nocturne» и открывается меню «Поделиться»",
+                            color = NocturneColors.SecondaryText,
+                            fontSize = 11.sp
+                        )
+                    }
+                }
+
+                Row(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .clip(shape)
+                        .accentBackground(shape)
+                        .clickable(enabled = !DiagnosticRun.running) { onRunDiagnostics() }
+                        .padding(horizontal = 16.dp, vertical = 14.dp),
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    Column(modifier = Modifier.weight(1f)) {
+                        Text(
+                            text = if (DiagnosticRun.running) "Идёт диагностика…" else "Запустить полную диагностику",
+                            color = NocturneColors.Background,
+                            fontSize = 14.sp,
+                            fontWeight = FontWeight.Bold
+                        )
+                        Text(
+                            text = "Проверит устройство, библиотеку, форматы, диск, аудиотракт, очередь, память и потоки, сохранит отчёт в «Загрузки/Nocturne»",
+                            color = NocturneColors.Background.copy(alpha = 0.75f),
+                            fontSize = 11.sp
+                        )
+                    }
+                }
+            }
+        }
+
+        Spacer(Modifier.height(8.dp))
+    }
+}
+
+@Composable
+private fun SettingsSection(
+    title: String,
+    content: @Composable () -> Unit
+) {
+    Column {
+        Text(
+            text = title,
+            color = NocturneColors.SecondaryText,
+            fontSize = 11.sp,
+            fontWeight = FontWeight.Bold,
+            letterSpacing = 1.4.sp
+        )
+        Spacer(Modifier.height(10.dp))
+        content()
+    }
+}
+
+@Composable
+internal fun ThemeCard(
+    theme: AppTheme,
+    selected: Boolean,
+    modifier: Modifier = Modifier,
+    onClick: () -> Unit
+) {
+    val palette = theme.palette
+    val shape = cardShape(14)
+
+    Column(
+        modifier = modifier
+            .clip(shape)
+            .background(NocturneColors.PanelRaised)
+            .border(
+                width = if (selected) 2.dp else 1.dp,
+                color = if (selected) NocturneColors.Purple else NocturneColors.Outline,
+                shape = shape
+            )
+            .clickable(onClick = onClick)
+            .padding(10.dp),
+        verticalArrangement = Arrangement.spacedBy(10.dp)
+    ) {
+        ThemePreview(
+            palette = palette,
+            modifier = Modifier
+                .fillMaxWidth()
+                .height(72.dp)
+        )
+
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            Column(modifier = Modifier.weight(1f)) {
+                Text(
+                    text = theme.title,
+                    color = NocturneColors.MainText,
+                    fontSize = 14.sp,
+                    fontWeight = FontWeight.SemiBold
+                )
+                Text(
+                    text = theme.description,
+                    color = NocturneColors.SecondaryText,
+                    fontSize = 11.sp,
+                    maxLines = 1
+                )
+            }
+
+            if (selected) {
+                Icon(
+                    imageVector = Icons.Default.Check,
+                    contentDescription = "Выбрана",
+                    tint = NocturneColors.Purple,
+                    modifier = Modifier.size(20.dp)
+                )
+            }
+        }
+    }
+}
+
+@Composable
+internal fun SegmentedChoice(
+    options: List<String>,
+    selectedIndex: Int,
+    onSelect: (Int) -> Unit
+) {
+    val shape = cardShape(16)
+
+    Row(
+        modifier = Modifier
+            .fillMaxWidth()
+            .clip(shape)
+            .background(NocturneColors.PanelRaised)
+            .padding(4.dp),
+        horizontalArrangement = Arrangement.spacedBy(4.dp)
+    ) {
+        options.forEachIndexed { index, label ->
+            val selected = index == selectedIndex
+
+            Box(
+                modifier = Modifier
+                    .weight(1f)
+                    .clip(cardShape(12))
+                    .then(if (selected) Modifier.background(softAccentBrush()) else Modifier)
+                    .clickable { onSelect(index) }
+                    .padding(vertical = 12.dp),
+                contentAlignment = Alignment.Center
+            ) {
+                Text(
+                    text = label,
+                    color = if (selected) NocturneColors.Purple else NocturneColors.SecondaryText,
+                    fontSize = 14.sp,
+                    fontWeight = if (selected) FontWeight.SemiBold else FontWeight.Medium
+                )
+            }
+        }
+    }
+}
+
+/** Миниатюра темы в её собственных цветах. */
+@Composable
+internal fun ThemePreview(palette: NocturnePalette, modifier: Modifier = Modifier) {
+    Box(
+        modifier = modifier
+            .clip(cardShape(14))
+            .background(
+                Brush.verticalGradient(
+                    listOf(palette.background, palette.backgroundGlow, palette.background)
+                )
+            )
+    ) {
+        Column(
+            modifier = Modifier
+                .fillMaxSize()
+                .padding(10.dp),
+            verticalArrangement = Arrangement.spacedBy(6.dp)
+        ) {
+            Box(
+                modifier = Modifier
+                    .width(44.dp)
+                    .height(8.dp)
+                    .clip(CircleShape)
+                    .background(Brush.horizontalGradient(listOf(palette.accent, palette.accent2)))
+            )
+            Box(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .height(12.dp)
+                    .clip(cardShape(6))
+                    .background(palette.panel)
+            )
+            Box(
+                modifier = Modifier
+                    .fillMaxWidth(0.7f)
+                    .height(12.dp)
+                    .clip(cardShape(6))
+                    .background(palette.panelHigh)
+            )
+        }
+    }
+}
+
+/** Строка настроек: текущая тема и вход в «Маркет» персонализации. */
+@Composable
+private fun PersonalizationEntry(onClick: () -> Unit) {
+    val theme = NocturneThemeState.theme
+    val shape = cardShape(14)
+
+    Row(
+        modifier = Modifier
+            .fillMaxWidth()
+            .clip(shape)
+            .background(NocturneColors.PanelRaised)
+            .clickable(onClick = onClick)
+            .padding(12.dp),
+        verticalAlignment = Alignment.CenterVertically
+    ) {
+        ThemePreview(
+            palette = theme.palette,
+            modifier = Modifier
+                .width(84.dp)
+                .height(64.dp)
+        )
+
+        Spacer(Modifier.width(14.dp))
+
+        Column(modifier = Modifier.weight(1f)) {
+            Text(
+                text = "Тема: ${theme.title}",
+                color = NocturneColors.MainText,
+                fontSize = 14.sp,
+                fontWeight = FontWeight.SemiBold
+            )
+            Text(
+                text = "Маркет: темы, акценты, шрифты, текст песни",
+                color = NocturneColors.SecondaryText,
+                fontSize = 11.sp
+            )
+        }
+
+        Icon(
+            imageVector = Icons.AutoMirrored.Filled.KeyboardArrowRight,
+            contentDescription = null,
+            tint = NocturneColors.SecondaryText,
+            modifier = Modifier.size(22.dp)
+        )
+    }
+}

@@ -1,0 +1,45 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <style name="Theme.Nocturne" parent="android:Theme.Material.NoActionBar">
+        <item name="android:fontFamily">sans</item>
+        <item name="android:colorAccent">#B69AFF</item>
+        <item name="android:windowNoTitle">true</item>
+        <item name="android:windowActionModeOverlay">true</item>
+        <item name="android:windowLightStatusBar">false</item>
+        <item name="android:statusBarColor">#08080B</item>
+        <item name="android:navigationBarColor">#08080B</item>
+        <item name="android:windowLightNavigationBar">false</item>
+        <item name="android:windowBackground">#08080B</item>
+    </style>
+    <style name="Theme.Nocturne.Starting" parent="Theme.SplashScreen">
+        <item name="windowSplashScreenBackground">@color/nocturne_background</item>
+        <item name="windowSplashScreenAnimatedIcon">@drawable/ic_splash_animated</item>
+        <item name="windowSplashScreenAnimationDuration">900</item>
+        <item name="postSplashScreenTheme">@style/Theme.Nocturne</item>
+    </style>
+    <style name="Theme.Nocturne.Starting.Night">
+        <item name="windowSplashScreenBackground">#08080B</item>
+        <item name="windowSplashScreenAnimatedIcon">@drawable/ic_splash_animated</item>
+        <item name="windowSplashScreenIconBackgroundColor">#1C1236</item>
+    </style>
+    <style name="Theme.Nocturne.Starting.Dawn">
+        <item name="windowSplashScreenBackground">#120818</item>
+        <item name="windowSplashScreenAnimatedIcon">@drawable/ic_splash_animated_dawn</item>
+        <item name="windowSplashScreenIconBackgroundColor">#3A1546</item>
+    </style>
+    <style name="Theme.Nocturne.Starting.Neon">
+        <item name="windowSplashScreenBackground">#05030A</item>
+        <item name="windowSplashScreenAnimatedIcon">@drawable/ic_splash_animated_neon</item>
+        <item name="windowSplashScreenIconBackgroundColor">#1D0C36</item>
+    </style>
+    <style name="Theme.Nocturne.Starting.Light">
+        <item name="windowSplashScreenBackground">#EDE7FB</item>
+        <item name="windowSplashScreenAnimatedIcon">@drawable/ic_splash_animated_light</item>
+        <item name="windowSplashScreenIconBackgroundColor">#FFFFFF</item>
+    </style>
+    <style name="Theme.Nocturne.Starting.Minimal">
+        <item name="windowSplashScreenBackground">#000000</item>
+        <item name="windowSplashScreenAnimatedIcon">@drawable/ic_splash_animated_minimal</item>
+        <item name="windowSplashScreenIconBackgroundColor">#000000</item>
+    </style>
+</resources>

@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Значок заставки Android 12+: кольцо прорисовывается, звезда вспыхивает. Фон задаёт тема. -->
+<animated-vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:drawable="@drawable/ic_launcher_foreground_dawn">
+    <target
+        android:name="ring"
+        android:animation="@animator/nocturne_ring_draw" />
+    <target
+        android:name="star"
+        android:animation="@animator/nocturne_star_pulse" />
+</animated-vector>

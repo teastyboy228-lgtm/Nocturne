@@ -1,0 +1,47 @@
+# Gradle
+.gradle/
+build/
+**/build/
+
+# Android Studio
+.idea/
+*.iml
+
+# Local configuration
+local.properties
+
+# Signing keys
+*.jks
+*.keystore
+
+# Secrets
+secrets.properties
+.env
+
+# OS files
+.DS_Store
+Thumbs.db
+
+# Logs
+*.log
+
+# Temporary files
+*.tmp
+
+# Local tool data and measurement results
+.kotlin/
+.sentry-native/
+measure*.txt
+*.zip
+
+
+# Keys and builds
+keystore.properties
+*.apk
+*.aab
+
+# Reports from the phone (contain track names)
+nocturne-*.txt
+
+hiber*.txt
+logcat*.txt

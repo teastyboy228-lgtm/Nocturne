@@ -1,0 +1,25 @@
+name: Ошибка
+description: Что-то работает не так
+labels: [bug]
+body:
+  - type: textarea
+    attributes:
+      label: Что произошло
+      description: Что вы делали, что ожидали и что получилось.
+    validations:
+      required: true
+  - type: input
+    attributes:
+      label: Телефон и версия Android
+    validations:
+      required: true
+  - type: input
+    attributes:
+      label: Версия Nocturne
+      description: Указана в настройках.
+    validations:
+      required: true
+  - type: textarea
+    attributes:
+      label: Журнал или снимок экрана
+      description: Всё здесь видно всем. Перед отправкой уберите личные данные, в том числе из отчётов диагностики.

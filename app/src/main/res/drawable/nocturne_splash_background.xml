@@ -1,0 +1,1 @@
+<layer-list xmlns:android="http://schemas.android.com/apk/res/android"><item android:drawable="@color/nocturne_background"/><item android:drawable="@drawable/ic_nocturne_symbol" android:gravity="center" android:width="108dp" android:height="108dp"/></layer-list>

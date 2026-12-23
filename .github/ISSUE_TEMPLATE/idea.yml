@@ -1,0 +1,9 @@
+name: Идея
+description: Предложить улучшение
+labels: [enhancement]
+body:
+  - type: textarea
+    attributes:
+      label: Что улучшить и зачем
+    validations:
+      required: true
