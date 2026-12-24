@@ -1,7 +1,15 @@
+import java.util.Properties
+
 plugins {
     alias(libs.plugins.android.application)
     alias(libs.plugins.kotlin.compose)
     alias(libs.plugins.baselineprofile)
+}
+
+// Ключ релиза описан в keystore.properties в корне проекта (файл не попадает в git).
+val keystoreFile = rootProject.file("keystore.properties")
+val keystore = Properties().apply {
+    if (keystoreFile.exists()) keystoreFile.inputStream().use { load(it) }
 }
 
 android {
@@ -18,9 +26,22 @@ android {
         versionName = "1.80"
     }
 
+    // Без keystore.properties (например, у того, кто скачал репозиторий) подпись остаётся отладочной.
+    val releaseSigning = if (keystoreFile.exists()) {
+        signingConfigs.create("release") {
+            storeFile = file(keystore.getProperty("storeFile"))
+            storePassword = keystore.getProperty("storePassword")
+            keyAlias = keystore.getProperty("keyAlias")
+            keyPassword = keystore.getProperty("keyPassword")
+        }
+    } else {
+        logger.warn("Nocturne: keystore.properties не найден, релиз подписывается отладочным ключом")
+        signingConfigs.getByName("debug")
+    }
+
     buildTypes {
         release {
-            signingConfig = signingConfigs.getByName("debug")
+            signingConfig = releaseSigning
             optimization {
                 enable = true
                 packageScope = setOf("androidx.**", "kotlin.**", "kotlinx.**")
@@ -30,7 +51,7 @@ android {
         // Ставится поверх release (тот же ключ и applicationId), данные приложения сохраняются.
         create("diag") {
             initWith(getByName("release"))
-            signingConfig = signingConfigs.getByName("debug")
+            signingConfig = releaseSigning
             optimization {
                 enable = true
                 packageScope = setOf("androidx.**", "kotlin.**", "kotlinx.**")
