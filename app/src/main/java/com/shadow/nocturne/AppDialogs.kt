@@ -119,7 +119,7 @@ internal fun AddToPlaylistDialog(vm: NocturneViewModel) {
                                                         trackToAddToPlaylist = null
                                                         folderTracksToAddToPlaylist = null
                                                     } else {
-                                                        Toast.makeText(context, "Добавлено $savedCount из ${idsToAdd.size} треков", Toast.LENGTH_LONG).show()
+                                                        Toast.makeText(context, "Добавлено треков: $savedCount из ${idsToAdd.size}", Toast.LENGTH_LONG).show()
                                                     }
                                                 }
                                             } catch (error: Exception) {

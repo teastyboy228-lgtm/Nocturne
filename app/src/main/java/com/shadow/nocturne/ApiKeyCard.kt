@@ -46,7 +46,7 @@ internal fun ApiKeyCard(
             color = NocturneColors.MainText,
             fontSize = 14.sp
         )
-        Text(text = about, color = NocturneColors.SecondaryText, fontSize = 11.sp)
+        Hint("Название и исполнитель отправляются в $service.", about)
         result?.let { Text(it, color = NocturneColors.SecondaryText, fontSize = 12.sp) }
 
         Row(horizontalArrangement = Arrangement.spacedBy(4.dp)) {

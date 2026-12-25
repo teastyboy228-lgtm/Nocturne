@@ -66,12 +66,15 @@ internal fun LyricsSourcesSettings(vm: NocturneViewModel) {
             )
         }
 
-        Text(
-            text = liveStatus ?: LyricsBulk.lastStatus(context)
-                ?: "Загрузка проходит в фоне, пропускает треки с текстом и те, где текст недавно не нашёлся. Название и исполнитель отправляются в выбранные источники.",
-            color = NocturneColors.SecondaryText,
-            fontSize = 11.sp
-        )
+        val status = liveStatus ?: LyricsBulk.lastStatus(context)
+        if (status != null) {
+            Text(status, color = NocturneColors.SecondaryText, fontSize = 12.sp)
+        } else {
+            Hint(
+                "Название и исполнитель уходят в выбранные источники.",
+                "Загрузка идёт в фоне, пропускает треки с текстом и те, где текст недавно не нашёлся."
+            )
+        }
         TextButton(onClick = { if (running) LyricsBulk.stop(context) else LyricsBulk.start(vm, context) }) {
             Text(if (running) "Остановить" else "Загрузить тексты для всей библиотеки", color = NocturneColors.Purple)
         }

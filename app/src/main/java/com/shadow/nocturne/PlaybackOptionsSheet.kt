@@ -1,9 +1,10 @@
 package com.shadow.nocturne
 
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
 import android.os.SystemClock
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
-import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -68,10 +69,11 @@ internal fun PlaybackOptionsSheet(vm: NocturneViewModel) {
         Column(
             modifier = Modifier
                 .fillMaxWidth()
+                .steadySheetScroll()
                 .verticalScroll(rememberScrollState())
-                .padding(horizontal = 20.dp)
+                .padding(horizontal = 16.dp)
                 .padding(bottom = 28.dp),
-            verticalArrangement = Arrangement.spacedBy(22.dp)
+            verticalArrangement = Arrangement.spacedBy(10.dp)
         ) {
             // ---- Скорость ----
             OptionsSection(title = "Скорость", value = formatSpeed(PlaybackOptions.speed)) {
@@ -142,6 +144,8 @@ internal fun PlaybackOptionsSheet(vm: NocturneViewModel) {
                 }
             }
 
+            // ---- Переключатели одной карточкой ----
+            OptionsCard {
             // ---- Наушники ----
             val context = androidx.compose.ui.platform.LocalContext.current
             var autoResume by androidx.compose.runtime.remember {
@@ -195,13 +199,26 @@ internal fun PlaybackOptionsSheet(vm: NocturneViewModel) {
                     fontSize = 12.sp
                 )
             }
+            }
         }
     }
 }
 
 @Composable
+private fun OptionsCard(content: @Composable () -> Unit) {
+    Column(
+        modifier = Modifier
+            .fillMaxWidth()
+            .clip(cardShape(16))
+            .background(NocturneColors.overlay(0.04f))
+            .padding(14.dp),
+        verticalArrangement = Arrangement.spacedBy(10.dp)
+    ) { content() }
+}
+
+@Composable
 private fun OptionsSection(title: String, value: String, content: @Composable () -> Unit) {
-    Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+    OptionsCard {
         Row(
             modifier = Modifier.fillMaxWidth(),
             verticalAlignment = Alignment.CenterVertically
@@ -219,12 +236,13 @@ private fun OptionsSection(title: String, value: String, content: @Composable ()
     }
 }
 
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 private fun ChipRow(content: @Composable () -> Unit) {
-    Row(
-        modifier = Modifier.horizontalScroll(rememberScrollState()),
+    // Перенос вместо прокрутки вбок: все варианты видны сразу.
+    FlowRow(
         horizontalArrangement = Arrangement.spacedBy(8.dp),
-        verticalAlignment = Alignment.CenterVertically
+        verticalArrangement = Arrangement.spacedBy(8.dp)
     ) {
         content()
     }
@@ -257,8 +275,8 @@ private fun ToggleRow(title: String, checked: Boolean, onChange: (Boolean) -> Un
         Text(
             text = title,
             color = MainText,
-            fontSize = 15.sp,
-            fontWeight = FontWeight.SemiBold,
+            fontSize = 14.sp,
+            fontWeight = FontWeight.Medium,
             modifier = Modifier.weight(1f)
         )
         AppSwitch(checked = checked, onCheckedChange = onChange)

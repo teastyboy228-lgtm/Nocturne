@@ -1,5 +1,10 @@
 package com.shadow.nocturne
 
+import androidx.compose.material.icons.filled.KeyboardArrowDown
+import androidx.compose.material.icons.filled.KeyboardArrowUp
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.ui.semantics.Role
+import androidx.compose.foundation.selection.selectable
 import androidx.compose.material3.TextButton
 import com.shadow.nocturne.ui.theme.NocturnePalette
 import androidx.compose.runtime.remember
@@ -116,7 +121,7 @@ internal fun SettingsScreen(
                         .height(48.dp)
                         .clip(cardShape(14))
                         .background(if (tab == index) NocturneColors.PurpleSurface else NocturneColors.PanelRaised)
-                        .clickable { tab = index },
+                        .selectable(selected = tab == index, role = Role.Tab) { tab = index },
                     contentAlignment = Alignment.Center
                 ) {
                     Text(
@@ -187,20 +192,6 @@ internal fun SettingsScreen(
                 }
             }
           }
-        }
-
-        if (vm != null) {
-            if (tab == 1) SettingsSection(title = "ТЕКСТЫ ПЕСЕН") { LyricsFolderSettings(vm) }
-            if (tab == 1) SettingsSection(title = "ИСТОЧНИКИ ТЕКСТОВ") { LyricsSourcesSettings(vm) }
-            if (tab == 1) SettingsSection(title = "ЖАНРЫ ИЗ ИНТЕРНЕТА") { OnlineGenreSettings(vm) }
-            if (tab == 1) SettingsSection(title = "DISCOGS") { DiscogsSettings() }
-            if (tab == 1) SettingsSection(title = "LAST.FM") { LastFmSettings() }
-            if (tab == 1) SettingsSection(title = "ОБЛОЖКИ ИЗ ИНТЕРНЕТА") { OnlineCoversSettings(vm) }
-            if (tab == 3) SettingsSection(title = "РЕЗЕРВНАЯ КОПИЯ") { BackupSettings(vm) }
-            if (tab == 2) SettingsSection(title = "ЗВУК ПО ВЫХОДАМ") { OutputProfilesSettings(vm) }
-            if (tab == 2) SettingsSection(title = "КРОССФЕЙД") { CrossfadeSettings(vm) }
-            if (tab == 2) SettingsSection(title = "ГРОМКОСТЬ ТРЕКОВ") { ReplayGainSettings(vm) }
-            if (tab == 0) SettingsSection(title = "ТАКТИЛЬНЫЙ ОТКЛИК") { HapticsSettings(vm) }
         }
 
         if (tab == 2) SettingsSection(title = "ВОСПРОИЗВЕДЕНИЕ") {
@@ -335,6 +326,31 @@ internal fun SettingsScreen(
           }
         }
 
+        if (vm != null) {
+            if (tab == 1) SettingsSection(title = "ТЕКСТЫ ПЕСЕН", collapsible = true) {
+                Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                    LyricsFolderSettings(vm)
+                    LyricsSourcesSettings(vm)
+                }
+            }
+            if (tab == 1) SettingsSection(title = "ЖАНРЫ", collapsible = true) {
+                Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                    DataCard { OnlineGenreSettings(vm) }
+                    DiscogsSettings()
+                    LastFmSettings()
+                }
+            }
+            if (tab == 1) SettingsSection(title = "ОБЛОЖКИ", collapsible = true) {
+                OnlineCoversSettings(vm)
+            }
+            if (tab == 3) SettingsSection(title = "РЕЗЕРВНАЯ КОПИЯ") { BackupSettings(vm) }
+            if (tab == 2) SettingsSection(title = "ПРОФИЛИ УСТРОЙСТВ") { OutputProfilesSettings(vm) }
+            if (tab == 2) SettingsSection(title = "КРОССФЕЙД") { CrossfadeSettings(vm) }
+            if (tab == 2) SettingsSection(title = "ВЫРАВНИВАНИЕ ГРОМКОСТИ") { ReplayGainSettings(vm) }
+            if (tab == 0) SettingsSection(title = "ТАКТИЛЬНЫЙ ОТКЛИК") { HapticsSettings(vm) }
+        }
+
+
         if (DiagFeature.ENABLED && tab == 3) SettingsSection(title = "ДИАГНОСТИКА") {
             val shape = cardShape(18)
 
@@ -434,18 +450,43 @@ internal fun SettingsScreen(
 @Composable
 private fun SettingsSection(
     title: String,
+    collapsible: Boolean = false,
     content: @Composable () -> Unit
 ) {
+    var open by rememberSaveable(title) { mutableStateOf(!collapsible) }
+
     Column {
-        Text(
-            text = title,
-            color = NocturneColors.SecondaryText,
-            fontSize = 11.sp,
-            fontWeight = FontWeight.Bold,
-            letterSpacing = 1.4.sp
-        )
-        Spacer(Modifier.height(10.dp))
-        content()
+        Row(
+            modifier = if (collapsible) {
+                Modifier
+                    .fillMaxWidth()
+                    .clip(cardShape(12))
+                    .background(NocturneColors.PanelRaised)
+                    .clickable { open = !open }
+                    .padding(horizontal = 14.dp, vertical = 14.dp)
+            } else Modifier.fillMaxWidth(),
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            Text(
+                text = title,
+                color = NocturneColors.SecondaryText,
+                fontSize = 12.sp,
+                fontWeight = FontWeight.Bold,
+                letterSpacing = 1.4.sp,
+                modifier = Modifier.weight(1f)
+            )
+            if (collapsible) {
+                Icon(
+                    imageVector = if (open) Icons.Default.KeyboardArrowUp else Icons.Default.KeyboardArrowDown,
+                    contentDescription = if (open) "Свернуть" else "Развернуть",
+                    tint = NocturneColors.SecondaryText
+                )
+            }
+        }
+        if (open) {
+            Spacer(Modifier.height(10.dp))
+            content()
+        }
     }
 }
 

@@ -107,7 +107,6 @@ internal fun NocturneViewModel.restoreBackup(context: Context, data: BackupData)
     coroutineScope.launch {
         val result = withContext(Dispatchers.IO) {
             runCatching {
-                data.events?.let { ListenStats.import(context, it) }
                 BackupManager.restore(context, data, library, favoritesRepository, statsStore)
             }
         }
@@ -220,10 +219,9 @@ internal fun LyricsFolderSettings(vm: NocturneViewModel) {
             )
         }
 
-        Text(
-            text = "Синхронный текст берётся из .lrc с тем же именем, что у аудиофайла, а также из тегов (USLT с метками времени, SYLT).",
-            color = NocturneColors.SecondaryText,
-            fontSize = 11.sp
+        Hint(
+            "Подходят .lrc и теги файла.",
+            "Файл .lrc должен называться так же, как аудиофайл. Из тегов читаются USLT с метками времени и SYLT."
         )
     }
 }
@@ -243,10 +241,10 @@ internal fun BackupSettings(vm: NocturneViewModel) {
             onClick = { vm.uiActions.importBackup() }
         )
         AutoBackupSettings()
-        Text(
-            text = "Треки находятся по названию, исполнителю, длительности и размеру, поэтому копию можно перенести на другой телефон. Обложки плейлистов, фон и папка .lrc не переносятся.",
-            color = NocturneColors.SecondaryText,
-            fontSize = 11.sp
+        Hint(
+            "Копию можно перенести на другой телефон.",
+            "Треки находятся по названию, исполнителю, длительности и размеру. Обложки плейлистов, фон, папка .lrc " +
+                "и ключи Discogs и Last.fm не переносятся."
         )
     }
 

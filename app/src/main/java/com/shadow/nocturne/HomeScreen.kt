@@ -1,5 +1,7 @@
 package com.shadow.nocturne
 
+import androidx.compose.material.icons.filled.AutoAwesome
+import androidx.compose.material3.minimumInteractiveComponentSize
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -31,6 +33,7 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
@@ -150,6 +153,17 @@ internal fun ColumnScope.HomeScreen(vm: NocturneViewModel) {
                     HomeSection.Playlists, HomeSection.Weekly -> null
                 }
 
+                var smartPlaylistsOpen by remember { mutableStateOf(false) }
+                if (smartPlaylistsOpen) {
+                    SmartPlaylistsDialog(
+                        tracks = audioTracks,
+                        genres = genresByTrackId,
+                        detailed = detailedGenresByTrackId,
+                        onPlay = { list -> playPlaylistTrack(list, 0) },
+                        onClose = { smartPlaylistsOpen = false }
+                    )
+                }
+
                 LazyColumn(
                     modifier = Modifier
                         .weight(1f)
@@ -162,10 +176,6 @@ internal fun ColumnScope.HomeScreen(vm: NocturneViewModel) {
                     ),
                     verticalArrangement = Arrangement.spacedBy(22.dp)
                 ) {
-                    item {
-                        SmartPlaylistsButton(audioTracks, genresByTrackId, detailedGenresByTrackId) { list -> playPlaylistTrack(list, 0) }
-                    }
-
                     // Приветствие вместо крупного логотипа.
                     if (HomeLayout.showGreeting) item {
                         Column {
@@ -219,6 +229,7 @@ internal fun ColumnScope.HomeScreen(vm: NocturneViewModel) {
                                     item {
                                         WeeklyMixRow(
                                             mixes = weeklyMixes,
+                                            tracksOf = { mix -> mix.trackIds.mapNotNull { tracksById[it] } },
                                             onOpen = { mix ->
                                                 selectedMixId = mix.id
                                                 comingSoonScreen = "Недельный микс"
@@ -245,6 +256,7 @@ internal fun ColumnScope.HomeScreen(vm: NocturneViewModel) {
                                         )
                                         Box(
                                             modifier = Modifier
+                                                .minimumInteractiveComponentSize()
                                                 .size(34.dp)
                                                 .clip(CircleShape)
                                                 .background(softAccentBrush())
@@ -321,7 +333,8 @@ internal fun ColumnScope.HomeScreen(vm: NocturneViewModel) {
                                                         PlaylistArtwork(
                                                             imageUri = playlistCoverUris[playlist.id],
                                                             modifier = Modifier.fillMaxSize(),
-                                                            placeholderSeed = playlist.id.hashCode() and 0x7fffffff
+                                                            placeholderSeed = playlist.id.hashCode() and 0x7fffffff,
+                                                            tracks = remember(playlist.trackIds, libraryTrackById) { playlist.trackIds.mapNotNull { libraryTrackById[it] } }
                                                         )
                                                     }
                                                     Spacer(Modifier.height(8.dp))
@@ -357,11 +370,17 @@ internal fun ColumnScope.HomeScreen(vm: NocturneViewModel) {
                         }
                     }
 
-                    if (pendingQuick.isNotEmpty()) {
-                        val group = pendingQuick.toList()
+                    // Умные плейлисты не скрываются вместе с разделами: плитка стоит последней.
+                    pendingQuick.add(
+                        QuickAccessItem(
+                            title = "Умные плейлисты",
+                            icon = Icons.Default.AutoAwesome,
+                            onClick = { smartPlaylistsOpen = true }
+                        )
+                    )
+                    val lastGroup = pendingQuick.toList()
 
-                        item { QuickAccessGroup(items = group) }
-                    }
+                    item { QuickAccessGroup(items = lastGroup) }
 
                     if (sections.isEmpty()) {
                         item {

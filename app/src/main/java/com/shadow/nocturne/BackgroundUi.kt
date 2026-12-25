@@ -1,5 +1,9 @@
 package com.shadow.nocturne
 
+import androidx.compose.foundation.layout.size
+import androidx.compose.material3.Icon
+import androidx.compose.material.icons.filled.Image
+import androidx.compose.material.icons.Icons
 import android.widget.Toast
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.PickVisualMediaRequest
@@ -187,7 +191,15 @@ internal fun BackgroundCategory() {
     }
 
     // Предпросмотр: рамка с пропорциями экрана. Жесты те же, что и на самом экране: тянуть и щипком менять масштаб.
-    Box(modifier = Modifier.fillMaxWidth(), contentAlignment = Alignment.Center) {
+    // Пока картинки нет, вместо пустой рамки в пол-экрана — компактная заглушка.
+    if (!AppBackground.hasImage && !busy) {
+        Icon(
+            Icons.Default.Image,
+            contentDescription = null,
+            tint = NocturneColors.Purple,
+            modifier = Modifier.fillMaxWidth().padding(top = 24.dp).size(48.dp)
+        )
+    } else Box(modifier = Modifier.fillMaxWidth(), contentAlignment = Alignment.Center) {
         Box(
             modifier = Modifier
                 .fillMaxWidth(0.55f)

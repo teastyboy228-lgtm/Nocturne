@@ -124,7 +124,7 @@ fun NocturneApp(vm: NocturneViewModel) {
                         (context as? android.app.Activity)?.finish()
                     } else {
                         lastBackPressAt = now
-                        Toast.makeText(context, "Нажмите «Назад» ещё раз, чтобы выйти", Toast.LENGTH_SHORT).show()
+                        Toast.makeText(context, "Нажми «Назад» ещё раз, чтобы выйти", Toast.LENGTH_SHORT).show()
                     }
                 }
             }
@@ -231,7 +231,7 @@ fun NocturneApp(vm: NocturneViewModel) {
         SideEffect {
             uiActions.pickPlaylistCover = { playlistCoverPicker.launch(arrayOf("image/*")) }
             uiActions.launchDeleteRequest = { request -> deleteRequestLauncher.launch(request) }
-            uiActions.exportBackup = { backupExportLauncher.launch(BackupManager.fileName(System.currentTimeMillis())) }
+            uiActions.exportBackup = { backupExportLauncher.launch(BackupManager.FILE_NAME) }
             uiActions.importBackup = { backupImportLauncher.launch(arrayOf("*/*")) }
             uiActions.pickLyricsFolder = { lyricsFolderLauncher.launch(null) }
             uiActions.exportM3u = { fileName -> m3uExportLauncher.launch(fileName) }
@@ -453,7 +453,8 @@ fun NocturneApp(vm: NocturneViewModel) {
                     androidx.compose.runtime.LaunchedEffect(vm.audioTracks.isNotEmpty()) {
                         if (vm.audioTracks.isNotEmpty()) vm.runAutoBackup(appContext)
                     }
-                    MiniPlayer(vm)
+                    // В настройках мини-плеер только отнимает место.
+                    if (vm.comingSoonScreen != "Настройки") MiniPlayer(vm)
                     if (!navigationOnTop) AppNavigationBar(vm)
                 }
             }

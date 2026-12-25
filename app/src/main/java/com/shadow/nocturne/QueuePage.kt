@@ -450,7 +450,7 @@ internal fun QueuePage(
                         fontWeight = FontWeight.Bold
                     )
                     Text(
-                        text = "${tracks.size} треков · $totalDurationText",
+                        text = "${formatRussianTrackCount(tracks.size)} · $totalDurationText",
                         color = SecondaryText,
                         fontSize = 12.sp
                     )

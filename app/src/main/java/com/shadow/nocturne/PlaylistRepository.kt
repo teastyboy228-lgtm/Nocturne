@@ -1,110 +1,182 @@
 package com.shadow.nocturne
 
+import android.content.ContentValues
 import android.content.Context
+import android.database.sqlite.SQLiteDatabase
+import android.database.sqlite.SQLiteOpenHelper
 import org.json.JSONArray
-import org.json.JSONObject
 import java.util.UUID
 
-class PlaylistRepository(context: Context) {
-    private val preferences = context.applicationContext
-        .getSharedPreferences("nocturne_playlists", Context.MODE_PRIVATE)
+/**
+ * Плейлисты в SQLite (`nocturne_playlists.db`). До этого весь список лежал одной JSON-строкой в
+ * SharedPreferences `nocturne_playlists`. Она переносится при создании базы и остаётся нетронутой:
+ * это запасная копия на момент переноса.
+ */
+private class PlaylistDb(private val appContext: Context) :
+    SQLiteOpenHelper(appContext, "nocturne_playlists.db", null, 1) {
 
-    fun getPlaylists(): List<UserPlaylist> {
-        val savedData = preferences.getString("playlists", "[]") ?: "[]"
+    // onCreate идёт в транзакции: при сбое переноса база не создаётся и перенос повторится.
+    override fun onCreate(db: SQLiteDatabase) {
+        db.execSQL("CREATE TABLE playlists (id TEXT PRIMARY KEY, name TEXT NOT NULL, position INTEGER NOT NULL)")
+        db.execSQL(
+            "CREATE TABLE playlist_tracks (playlist_id TEXT NOT NULL, position INTEGER NOT NULL, " +
+                "track_id INTEGER NOT NULL, PRIMARY KEY (playlist_id, position))"
+        )
 
-        return try {
-            val jsonArray = JSONArray(savedData)
+        val saved = appContext.getSharedPreferences("nocturne_playlists", Context.MODE_PRIVATE)
+            .getString("playlists", null) ?: return
 
-            List(jsonArray.length()) { index ->
-                val item = jsonArray.getJSONObject(index)
-                val trackArray = item.getJSONArray("trackIds")
+        // Повреждённая строка не должна ронять приложение при каждом запуске: она остаётся в настройках.
+        val old = try {
+            val array = JSONArray(saved)
 
-                UserPlaylist(
-                    id = item.getString("id"),
-                    name = item.getString("name"),
-                    trackIds = List(trackArray.length()) { trackIndex ->
-                        trackArray.getLong(trackIndex)
-                    }
-                )
+            List(array.length()) { index ->
+                val item = array.getJSONObject(index)
+                val ids = item.getJSONArray("trackIds")
+
+                UserPlaylist(item.getString("id"), item.getString("name"), List(ids.length()) { ids.getLong(it) })
             }
-        } catch (_: Exception) {
-            emptyList()
+        } catch (_: org.json.JSONException) {
+            return
+        }
+
+        old.forEachIndexed { position, playlist ->
+            db.insertPlaylist(playlist.id, playlist.name, position)
+            db.insertTracks(playlist.id, playlist.trackIds, 0)
+        }
+    }
+
+    override fun onUpgrade(db: SQLiteDatabase, oldVersion: Int, newVersion: Int) = Unit
+
+    companion object {
+        @Volatile
+        private var instance: PlaylistDb? = null
+
+        fun get(context: Context): PlaylistDb = instance ?: synchronized(this) {
+            instance ?: PlaylistDb(context.applicationContext).also { instance = it }
+        }
+    }
+}
+
+private fun SQLiteDatabase.insertPlaylist(id: String, name: String, position: Int) {
+    insertWithOnConflict(
+        "playlists", null,
+        ContentValues().apply { put("id", id); put("name", name); put("position", position) },
+        SQLiteDatabase.CONFLICT_REPLACE
+    )
+}
+
+private fun SQLiteDatabase.insertTracks(playlistId: String, trackIds: List<Long>, start: Int) {
+    val statement = compileStatement("INSERT OR REPLACE INTO playlist_tracks VALUES (?, ?, ?)")
+
+    statement.use {
+        trackIds.forEachIndexed { index, trackId ->
+            it.bindString(1, playlistId)
+            it.bindLong(2, (start + index).toLong())
+            it.bindLong(3, trackId)
+            it.executeInsert()
+        }
+    }
+}
+
+private inline fun <T> SQLiteDatabase.inTransaction(block: SQLiteDatabase.() -> T): T {
+    beginTransaction()
+
+    return try {
+        block().also { setTransactionSuccessful() }
+    } finally {
+        endTransaction()
+    }
+}
+
+class PlaylistRepository(context: Context) {
+    private val helper = PlaylistDb.get(context)
+
+    /** Открывает базу заранее (здесь же идёт перенос из старого хранилища). Вызывать из фона. */
+    fun warmUp() {
+        helper.writableDatabase
+    }
+
+    fun getPlaylists(): List<UserPlaylist> = helper.writableDatabase.inTransaction {
+        val tracks = HashMap<String, MutableList<Long>>()
+
+        rawQuery("SELECT playlist_id, track_id FROM playlist_tracks ORDER BY playlist_id, position", null).use {
+            while (it.moveToNext()) tracks.getOrPut(it.getString(0)) { ArrayList() }.add(it.getLong(1))
+        }
+
+        rawQuery("SELECT id, name FROM playlists ORDER BY position", null).use {
+            buildList {
+                while (it.moveToNext()) {
+                    add(UserPlaylist(it.getString(0), it.getString(1), tracks[it.getString(0)].orEmpty()))
+                }
+            }
         }
     }
 
     fun createPlaylist(name: String): UserPlaylist {
-        val playlist = UserPlaylist(
-            id = UUID.randomUUID().toString(),
-            name = name.trim()
-        )
+        val playlist = UserPlaylist(id = UUID.randomUUID().toString(), name = name.trim())
 
-        savePlaylists(getPlaylists() + playlist)
+        helper.writableDatabase.inTransaction {
+            val next = rawQuery("SELECT COALESCE(MAX(position), -1) + 1 FROM playlists", null).use {
+                it.moveToFirst()
+                it.getInt(0)
+            }
+
+            insertPlaylist(playlist.id, playlist.name, next)
+        }
+
         return playlist
     }
 
     fun deletePlaylist(playlistId: String) {
-        savePlaylists(
-            getPlaylists().filterNot { it.id == playlistId }
-        )
+        helper.writableDatabase.inTransaction {
+            delete("playlist_tracks", "playlist_id = ?", arrayOf(playlistId))
+            delete("playlists", "id = ?", arrayOf(playlistId))
+        }
     }
 
-    // Добавляет сразу много треков за одну запись в хранилище.
-    // Поштучный addTrack на тысячах треков перечитывал и переписывал весь JSON на каждый трек.
+    // Добавляет сразу много треков одной транзакцией; уже имеющиеся пропускаются.
     fun addTracks(playlistId: String, trackIds: List<Long>) {
         if (trackIds.isEmpty()) return
 
-        updatePlaylist(playlistId) { playlist ->
-            val known = playlist.trackIds.toHashSet()
-            val fresh = trackIds.filter { known.add(it) }
+        helper.writableDatabase.inTransaction {
+            val exists = rawQuery("SELECT 1 FROM playlists WHERE id = ?", arrayOf(playlistId)).use { it.moveToFirst() }
 
-            if (fresh.isEmpty()) playlist else playlist.copy(trackIds = playlist.trackIds + fresh)
+            if (exists) {
+                val known = HashSet<Long>()
+                var next = 0
+
+                rawQuery(
+                    "SELECT track_id, position FROM playlist_tracks WHERE playlist_id = ?",
+                    arrayOf(playlistId)
+                ).use {
+                    while (it.moveToNext()) {
+                        known.add(it.getLong(0))
+                        next = maxOf(next, it.getInt(1) + 1)
+                    }
+                }
+
+                insertTracks(playlistId, trackIds.filter { known.add(it) }, next)
+            }
         }
     }
 
     fun removeTrack(playlistId: String, trackId: Long) {
-        updatePlaylist(playlistId) { playlist ->
-            playlist.copy(
-                trackIds = playlist.trackIds.filterNot { it == trackId }
-            )
-        }
+        helper.writableDatabase.delete(
+            "playlist_tracks", "playlist_id = ? AND track_id = ?", arrayOf(playlistId, trackId.toString())
+        )
     }
 
-    private fun updatePlaylist(
-        playlistId: String,
-        transform: (UserPlaylist) -> UserPlaylist
-    ) {
-        val updated = getPlaylists().map { playlist ->
-            if (playlist.id == playlistId) {
-                transform(playlist)
-            } else {
-                playlist
-            }
-        }
-
-        savePlaylists(updated)
-    }
-
+    /** Заменяет все плейлисты разом: восстановление из копии и перепривязка id. */
     internal fun savePlaylists(playlists: List<UserPlaylist>) {
-        val jsonArray = JSONArray()
+        helper.writableDatabase.inTransaction {
+            delete("playlist_tracks", null, null)
+            delete("playlists", null, null)
 
-        playlists.forEach { playlist ->
-            val trackArray = JSONArray()
-
-            playlist.trackIds.forEach { trackId ->
-                trackArray.put(trackId)
+            playlists.forEachIndexed { position, playlist ->
+                insertPlaylist(playlist.id, playlist.name, position)
+                insertTracks(playlist.id, playlist.trackIds, 0)
             }
-
-            val item = JSONObject().apply {
-                put("id", playlist.id)
-                put("name", playlist.name)
-                put("trackIds", trackArray)
-            }
-
-            jsonArray.put(item)
         }
-
-        preferences.edit()
-            .putString("playlists", jsonArray.toString())
-            .apply()
     }
 }

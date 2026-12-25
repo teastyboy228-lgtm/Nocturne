@@ -316,6 +316,8 @@ internal fun AlphabetQuickNav(
     onLanguageChange: (String) -> Unit,
     onLetter: (Char) -> Unit
 ) {
+    // Короткий список виден почти целиком: буквы только отнимают место.
+    if (tracks.size <= 30) return
     val letters = if (language == "RU") "АБВГДЕЁЖЗИЙКЛМНОПРСТУФХЦЧШЩЪЫЬЭЮЯ" else "ABCDEFGHIJKLMNOPQRSTUVWXYZ"
     val availableLetters = remember(tracks) {
         tracks.asSequence()

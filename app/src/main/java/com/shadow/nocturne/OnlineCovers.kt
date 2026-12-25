@@ -1,5 +1,6 @@
 package com.shadow.nocturne
 
+import androidx.compose.foundation.layout.Column
 import android.app.NotificationChannel
 import android.app.NotificationManager
 import android.content.Context
@@ -379,14 +380,17 @@ internal fun OnlineCoversSettings(vm: NocturneViewModel) {
             )
         }
 
-        Text(
-            text = liveStatus ?: OnlineCovers.lastStatus(context)
-                ?: "Загрузка идёт в фоне и пропускает альбомы с обложкой в файлах. В интернет уходят исполнитель и альбом. Уже показанные обложки обновятся при следующем запуске.",
-            color = NocturneColors.SecondaryText,
-            fontSize = 11.sp
-        )
+        val status = liveStatus ?: OnlineCovers.lastStatus(context)
+        if (status != null) {
+            Text(status, color = NocturneColors.SecondaryText, fontSize = 12.sp)
+        } else {
+            Hint(
+                "Исполнитель и альбом уходят в интернет.",
+                "Загрузка идёт в фоне и пропускает альбомы с обложкой в файлах. Уже показанные обложки обновятся при следующем запуске."
+            )
+        }
 
-        Row(horizontalArrangement = Arrangement.spacedBy(4.dp)) {
+        Column {
             TextButton(onClick = { if (running) OnlineCovers.stop(context) else OnlineCovers.start(vm, context) }) {
                 Text(if (running) "Остановить" else "Найти недостающие обложки", color = NocturneColors.Purple)
             }

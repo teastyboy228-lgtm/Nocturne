@@ -101,12 +101,14 @@ class MainActivity : ComponentActivity() {
             "nocturne_daily_playlist",
             "nocturne_playlist_covers",
             "nocturne_history",
-            "nocturne_playback",
-            "nocturne_playlists"
+            "nocturne_playback"
         ).forEach { name -> getSharedPreferences(name, MODE_PRIVATE) }
 
         // База статистики открывается в фоне (при первом запуске в ней переносятся старые счётчики).
         Thread { StatsStore.get(applicationContext).readableDatabase }.start()
+
+        // Плейлисты открываются в фоне: при первом запуске в базу переносится старый список.
+        Thread { PlaylistRepository(applicationContext).warmUp() }.start()
 
         super.onCreate(savedInstanceState)
         AppIcons.applySplash(this)

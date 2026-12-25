@@ -67,7 +67,7 @@ internal object MetadataGuesser {
 
     private fun key(text: String) = ArtistNames.key(text)
 
-    private fun trimEdges(text: String) = spaces.replace(text, " ").trim(' ', '-', '_', '.', '\u2013', '\u2014')
+    private fun trimEdges(text: String) = spaces.replace(text, " ").trim(' ', '-', '_', '\u2013', '\u2014')
 
     fun stripExtension(fileName: String) = extension.replace(fileName.trim(), "")
 

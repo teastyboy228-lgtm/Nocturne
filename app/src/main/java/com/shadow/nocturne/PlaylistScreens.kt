@@ -66,6 +66,7 @@ internal fun PlaylistManagementOverlay(vm: NocturneViewModel) {
                     playlistName = { it.name },
                     playlistTrackCount = { playlist -> playlist.trackIds.count { id -> id in libraryTrackById } },
                     playlistArtwork = { playlistCoverUris[it.id] },
+                    playlistTracks = { playlist -> playlist.trackIds.mapNotNull { id -> libraryTrackById[id] } },
                     onBack = { showingPlaylists = false },
                     onCreatePlaylist = { name ->
                         val trimmedName = name.trim()
@@ -197,7 +198,8 @@ internal fun PlaylistDetailOverlay(vm: NocturneViewModel) {
                                 modifier = Modifier
                                     .size(116.dp)
                                     .clip(cardShape(22)),
-                                placeholderSeed = playlist.id.hashCode() and 0x7fffffff
+                                placeholderSeed = playlist.id.hashCode() and 0x7fffffff,
+                                tracks = playlistTracksUnsorted
                             )
 
                             Spacer(Modifier.width(16.dp))
@@ -296,7 +298,7 @@ internal fun PlaylistDetailOverlay(vm: NocturneViewModel) {
                                                     when {
                                                         rowPicked -> NocturneColors.PurpleSoft
                                                         isCurrentTrack -> NocturneColors.PurpleSurface
-                                                        else -> NocturneColors.PanelRaised
+                                                        else -> androidx.compose.ui.graphics.Color.Transparent
                                                     }
                                                 )
                                                 .combinedClickable(

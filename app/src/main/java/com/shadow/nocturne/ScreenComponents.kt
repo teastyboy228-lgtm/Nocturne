@@ -267,7 +267,7 @@ internal fun SearchPill(
         if (value.isNotEmpty()) {
             Box(
                 modifier = Modifier
-                    .size(28.dp)
+                    .size(40.dp)
                     .clip(CircleShape)
                     .clickable { onValueChange("") },
                 contentAlignment = Alignment.Center

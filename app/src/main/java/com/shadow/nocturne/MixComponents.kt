@@ -1,5 +1,8 @@
 package com.shadow.nocturne
 
+import androidx.compose.runtime.remember
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.PaddingValues
@@ -31,6 +34,7 @@ import com.shadow.nocturne.ui.theme.cardShape
 @Composable
 internal fun WeeklyMixRow(
     mixes: List<WeeklyMix>,
+    tracksOf: (WeeklyMix) -> List<AudioTrack>,
     onOpen: (WeeklyMix) -> Unit
 ) {
     val visible = mixes.filter { it.trackIds.isNotEmpty() }
@@ -43,6 +47,7 @@ internal fun WeeklyMixRow(
             WeeklyMixCard(
                 mix = mix,
                 number = position + 1,
+                tracks = remember(mix, tracksOf) { tracksOf(mix) },
                 modifier = Modifier.width(148.dp),
                 onClick = { onOpen(mix) }
             )
@@ -54,6 +59,7 @@ internal fun WeeklyMixRow(
 private fun WeeklyMixCard(
     mix: WeeklyMix,
     number: Int,
+    tracks: List<AudioTrack>,
     modifier: Modifier,
     onClick: () -> Unit
 ) {
@@ -68,7 +74,13 @@ private fun WeeklyMixCard(
                 .aspectRatio(1f)
                 .clip(cardShape(18))
         ) {
-            BrandedCover(seed = number, modifier = Modifier.fillMaxSize())
+            PlaylistArtwork(imageUri = null, modifier = Modifier.fillMaxSize(), placeholderSeed = number, tracks = tracks)
+            // Затемнение, чтобы белые подписи читались поверх светлых обложек.
+            Box(
+                Modifier.fillMaxSize().background(
+                    Brush.verticalGradient(listOf(Color.Black.copy(alpha = 0.45f), Color.Black.copy(alpha = 0.15f), Color.Black.copy(alpha = 0.75f)))
+                )
+            )
 
             Text(
                 text = "MIX ${number.toString().padStart(2, '0')}",

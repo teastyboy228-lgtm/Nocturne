@@ -187,7 +187,7 @@ internal fun OnlineLookupDialog(vm: NocturneViewModel) {
                     failed -> "Нет связи с сервером"
                     list == null -> "Ищем…"
                     list.isEmpty() -> "Подходящих записей не найдено"
-                    else -> "Выберите запись:"
+                    else -> "Выбери запись:"
                 }
                 Text(message, color = NocturneColors.MainText, fontSize = 13.sp, modifier = Modifier.padding(vertical = 8.dp))
                 list?.forEach { c ->

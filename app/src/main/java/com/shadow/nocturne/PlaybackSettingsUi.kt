@@ -11,8 +11,6 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material3.Slider
-import androidx.compose.material3.SliderDefaults
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
@@ -79,17 +77,16 @@ private fun SliderRow(
             Text(valueText, color = SecondaryText, fontSize = 12.sp)
         }
 
-        Slider(
+        // Ползунок ставит значения только по шагам: steps — число промежуточных положений.
+        val step = if (steps > 0) (range.endInclusive - range.start) / (steps + 1) else 0f
+        CompactSlider(
             value = value,
-            onValueChange = onChange,
-            onValueChangeFinished = onDone,
-            valueRange = range,
-            steps = steps,
-            colors = SliderDefaults.colors(
-                thumbColor = Purple,
-                activeTrackColor = Purple,
-                inactiveTrackColor = NocturneColors.overlay(0.12f)
-            )
+            onChange = { raw ->
+                onChange(if (step > 0f) range.start + kotlin.math.round((raw - range.start) / step) * step else raw)
+            },
+            range = range,
+            modifier = Modifier.height(36.dp),
+            onDone = onDone
         )
     }
 }
@@ -130,10 +127,10 @@ internal fun CrossfadeSettings(vm: NocturneViewModel) {
                 }
             )
 
-            Text(
-                "Не действует при повторе одного трека, при остановке после трека и на последнем треке очереди. " +
-                    "При ручном переключении переход обычный.",
-                color = SecondaryText, fontSize = 11.sp
+            Hint(
+                "Не действует при повторе и в конце очереди.",
+                "Переход не работает при повторе одного трека, остановке после трека и на последнем треке очереди. " +
+                    "При ручном переключении переход обычный."
             )
         }
     }
@@ -143,10 +140,9 @@ internal fun CrossfadeSettings(vm: NocturneViewModel) {
 internal fun ReplayGainSettings(vm: NocturneViewModel) {
     SettingsCard {
         Text("Выравнивание громкости", color = MainText, fontSize = 14.sp, fontWeight = FontWeight.Medium)
-        Text(
-            "Тихие и громкие треки звучат с одинаковой громкостью. Используются теги ReplayGain из файлов, " +
-                "а для остальных громкость измеряется приложением.",
-            color = SecondaryText, fontSize = 11.sp
+        Hint(
+            "Тихие и громкие треки звучат одинаково.",
+            "Используются теги ReplayGain из файлов, а для остальных громкость измеряется приложением."
         )
 
         SegmentedChoice(
@@ -248,11 +244,10 @@ internal fun OutputProfilesSettings(vm: NocturneViewModel) {
         )
 
         if (!OutputProfiles.enabled) {
-            Text(
-                "Эквалайзер, громкость треков и кроссфейд сейчас общие. Включите режим: настройки, которые вы меняете, " +
-                    "будут запоминаться за выходом, на который идёт звук (динамик, наушники, Bluetooth-колонка), " +
-                    "и подставляться, когда он снова подключится.",
-                color = SecondaryText, fontSize = 11.sp
+            Hint(
+                "Сейчас настройки звука общие.",
+                "Включи режим: настройки эквалайзера, громкости и кроссфейда будут запоминаться за выходом " +
+                    "(динамик, наушники, Bluetooth-колонка) и подставляться при подключении."
             )
         } else {
             val keys = OutputProfiles.profiles.keys.sortedWith(compareBy({ it != OutputProfiles.route.key }, { OutputProfiles.titleOf(it) }))
@@ -309,11 +304,10 @@ internal fun OutputProfilesSettings(vm: NocturneViewModel) {
                 )
             }
 
-            Text(
-                "Правки эквалайзера, громкости и кроссфейда относятся к выходу «${OutputProfiles.route.title}». " +
-                    "Скорость, пропуск тишины и таймер сна общие. Новый выход начинает с текущих настроек. " +
-                    "«Сбросить» возвращает выход к текущим общим настройкам.",
-                color = SecondaryText, fontSize = 11.sp
+            Hint(
+                "Настройки звука относятся к выходу «${OutputProfiles.route.title}».",
+                "Скорость, пропуск тишины и таймер сна общие. Новый выход начинает с текущих настроек. " +
+                    "«Сбросить» возвращает выход к общим настройкам."
             )
         }
     }

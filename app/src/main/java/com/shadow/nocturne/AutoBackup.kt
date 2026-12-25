@@ -1,5 +1,6 @@
 package com.shadow.nocturne
 
+import android.content.ContentResolver
 import android.content.Context
 import android.content.Intent
 import android.net.Uri
@@ -41,16 +42,61 @@ internal suspend fun NocturneViewModel.runAutoBackup(context: Context) {
                 counts = statsStore.loadCounts(),
                 nowMs = now
             )
-            val file = DocumentsContract.createDocument(
-                context.contentResolver, directory, "application/json", BackupManager.fileName(now)
-            ) ?: error("Не удалось создать файл")
-            context.contentResolver.openOutputStream(file, "wt")?.use { it.write(text.toByteArray(Charsets.UTF_8)) }
-                ?: error("Файл недоступен для записи")
+            replaceBackupFile(context.contentResolver, tree, directory, text.toByteArray(Charsets.UTF_8))
         }
     }
 
     if (result.isSuccess) settings.edit().putLong("last", now).apply()
     else Diagnostics.event("Автокопия: ошибка (${result.exceptionOrNull()?.javaClass?.simpleName})")
+}
+
+private const val TEMP_NAME = "nocturne-backup-new.json"
+
+/**
+ * Заменяет копию в папке. Сначала новая копия целиком пишется во временный файл и только потом удаляется
+ * старая: при сбое записи прежняя копия остаётся. Файлы со старыми именами (с датой) не трогаются.
+ */
+private fun replaceBackupFile(resolver: ContentResolver, tree: Uri, directory: Uri, bytes: ByteArray) {
+    fun write(name: String): Uri {
+        val file = DocumentsContract.createDocument(resolver, directory, "application/json", name)
+            ?: error("Не удалось создать файл")
+        try {
+            resolver.openOutputStream(file, "wt")?.use { it.write(bytes) } ?: error("Файл недоступен для записи")
+        } catch (e: Exception) {
+            runCatching { DocumentsContract.deleteDocument(resolver, file) }
+            throw e
+        }
+        return file
+    }
+
+    // Остаток прерванной замены убирается только после того, как записана новая копия.
+    val leftovers = findInFolder(resolver, tree, TEMP_NAME)
+    val fresh = write(TEMP_NAME)
+    leftovers.forEach { runCatching { DocumentsContract.deleteDocument(resolver, it) } }
+
+    findInFolder(resolver, tree, BackupManager.FILE_NAME).forEach { DocumentsContract.deleteDocument(resolver, it) }
+
+    val renamed = runCatching { DocumentsContract.renameDocument(resolver, fresh, BackupManager.FILE_NAME) }.getOrNull()
+    if (renamed == null) {
+        // Хранилище не умеет переименовывать: пишем под постоянным именем напрямую.
+        write(BackupManager.FILE_NAME)
+        runCatching { DocumentsContract.deleteDocument(resolver, fresh) }
+    }
+}
+
+private fun findInFolder(resolver: ContentResolver, tree: Uri, name: String): List<Uri> {
+    val children = DocumentsContract.buildChildDocumentsUriUsingTree(tree, DocumentsContract.getTreeDocumentId(tree))
+    val columns = arrayOf(
+        DocumentsContract.Document.COLUMN_DOCUMENT_ID, DocumentsContract.Document.COLUMN_DISPLAY_NAME
+    )
+    val cursor = resolver.query(children, columns, null, null, null) ?: error("Папка недоступна")
+    return cursor.use {
+        buildList {
+            while (it.moveToNext()) {
+                if (it.getString(1) == name) add(DocumentsContract.buildDocumentUriUsingTree(tree, it.getString(0)))
+            }
+        }
+    }
 }
 
 @Composable

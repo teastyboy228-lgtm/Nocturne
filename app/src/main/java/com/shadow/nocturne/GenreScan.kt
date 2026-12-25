@@ -343,12 +343,15 @@ internal fun OnlineGenreSettings(vm: NocturneViewModel) {
 
     Column {
         GenreGroupingControls(vm)
-        Text(
-            liveStatus ?: GenreScan.status ?: "Сначала проверка: библиотека не меняется. Затем вы выбираете, что применить. " +
-                "Исполнитель и название отправляются в MusicBrainz, Deezer, iTunes и, если заданы ключи, в Last.fm и Discogs. Проверка идёт в фоне и не прерывается погашенным экраном.",
-            color = NocturneColors.SecondaryText,
-            fontSize = 11.sp
-        )
+        val status = liveStatus ?: GenreScan.status
+        if (status != null) {
+            Text(status, color = NocturneColors.SecondaryText, fontSize = 12.sp)
+        } else {
+            Hint(
+                "Сначала проверка, потом ты выбираешь замены. Названия и исполнители уходят в интернет.",
+                "Источники: MusicBrainz, Deezer, iTunes и, если заданы ключи, Last.fm и Discogs. Проверка идёт в фоне и не прерывается погашенным экраном."
+            )
+        }
         TextButton(onClick = { if (running) GenreScan.stop(context) else GenreScan.start(vm, context) }) {
             Text(if (running) "Остановить" else "Проверить жанры", color = NocturneColors.Purple)
         }

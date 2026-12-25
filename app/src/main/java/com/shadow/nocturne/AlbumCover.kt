@@ -1,5 +1,9 @@
 package com.shadow.nocturne
 
+import androidx.compose.foundation.layout.fillMaxHeight
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Column
 import java.io.File
 import android.content.Context
 import android.graphics.Bitmap
@@ -244,7 +248,8 @@ internal fun AlbumCover(
 internal fun PlaylistArtwork(
     imageUri: String?,
     modifier: Modifier = Modifier,
-    placeholderSeed: Int = 0
+    placeholderSeed: Int = 0,
+    tracks: List<AudioTrack> = emptyList()
 ) {
     val context = LocalContext.current
     val artwork by produceState<Bitmap?>(initialValue = null, key1 = imageUri) {
@@ -293,8 +298,27 @@ internal fun PlaylistArtwork(
                 modifier = Modifier.fillMaxSize(),
                 contentScale = ContentScale.Crop
             )
+        } else if (imageUri.isNullOrBlank() && tracks.isNotEmpty()) {
+            CoverMosaic(tracks)
         } else {
             BrandedCover(seed = placeholderSeed, modifier = Modifier.fillMaxSize())
+        }
+    }
+}
+
+/** Четыре обложки из разных альбомов; если альбомов меньше четырёх, одна обложка первого трека. */
+@Composable
+private fun CoverMosaic(tracks: List<AudioTrack>) {
+    val picks = remember(tracks) {
+        val distinct = tracks.asSequence().distinctBy { it.album }.take(4).toList()
+        if (distinct.size < 4) tracks.take(1) else distinct
+    }
+
+    Column(Modifier.fillMaxSize()) {
+        picks.chunked(2).forEach { pair ->
+            Row(Modifier.weight(1f).fillMaxWidth()) {
+                pair.forEach { AlbumCover(track = it, modifier = Modifier.weight(1f).fillMaxHeight()) }
+            }
         }
     }
 }

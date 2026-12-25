@@ -107,7 +107,7 @@ internal fun ColumnScope.SecondaryScreens(vm: NocturneViewModel) {
 
                         TrackListScreen(
                             title = "История",
-                            subtitle = "Последние прослушивания · не больше $HISTORY_LIMIT",
+                            subtitle = "Не больше $HISTORY_LIMIT треков",
                             tracks = historyTracks,
                             emptyIcon = Icons.Default.History,
                             emptyTitle = "История пока пуста",

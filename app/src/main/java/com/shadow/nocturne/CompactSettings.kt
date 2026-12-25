@@ -1,5 +1,7 @@
 package com.shadow.nocturne
 
+import androidx.compose.ui.semantics.Role
+import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.gestures.detectHorizontalDragGestures
 import androidx.compose.foundation.gestures.detectTapGestures
@@ -43,12 +45,14 @@ internal fun CompactSlider(
     value: Float,
     onChange: (Float) -> Unit,
     range: ClosedFloatingPointRange<Float>,
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
+    onDone: () -> Unit = {}
 ) {
     // Тонкий ползунок: дорожка 3 dp и точка 14 dp; касание ставит значение, ведение пальцем меняет его.
     val span = range.endInclusive - range.start
     val fraction = if (span > 0f) ((value - range.start) / span).coerceIn(0f, 1f) else 0f
     val change by rememberUpdatedState(onChange)
+    val done by rememberUpdatedState(onDone)
     val active = NocturneColors.Purple
     val inactive = NocturneColors.overlay(0.14f)
 
@@ -62,12 +66,12 @@ internal fun CompactSlider(
             .fillMaxWidth()
             .height(24.dp)
             .progressSemantics(value.coerceIn(range.start, range.endInclusive), range)
-            .semantics { setProgress { target -> change(target.coerceIn(range.start, range.endInclusive)); true } }
+            .semantics { setProgress { target -> change(target.coerceIn(range.start, range.endInclusive)); done(); true } }
             .pointerInput(range) {
-                detectTapGestures { pick(it.x, size.width, 7.dp.toPx()) }
+                detectTapGestures { pick(it.x, size.width, 7.dp.toPx()); done() }
             }
             .pointerInput(range) {
-                detectHorizontalDragGestures { input, _ ->
+                detectHorizontalDragGestures(onDragEnd = { done() }, onDragCancel = { done() }) { input, _ ->
                     input.consume()
                     pick(input.position.x, size.width, 7.dp.toPx())
                 }
@@ -113,10 +117,10 @@ internal fun MiniSegments(options: List<String>, selectedIndex: Int, onSelect: (
             Box(
                 modifier = Modifier
                     .weight(1f)
-                    .height(30.dp)
+                    .height(40.dp)
                     .clip(cardShape(8))
                     .then(if (selected) Modifier.background(softAccentBrush()) else Modifier)
-                    .clickable { Haptics.click(); onSelect(index) },
+                    .selectable(selected = selected, role = Role.RadioButton) { Haptics.click(); onSelect(index) },
                 contentAlignment = Alignment.Center
             ) {
                 Text(

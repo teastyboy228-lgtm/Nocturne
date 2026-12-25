@@ -143,4 +143,11 @@ class MetadataGuesserTest {
         assertEquals(merged[5L], decoded[5L])
         assertNull(decoded[9L]!!.artist)
     }
+
+    @Test
+    fun dotsThatBelongToTitleStay() {
+        assertEquals("E.T.", MetadataGuesser.cleanTitle("E.T."))
+        assertEquals("X.U.", MetadataGuesser.cleanTitle("X.U."))
+        assertEquals("I'm sure I...", MetadataGuesser.cleanTitle("I'm sure I..."))
+    }
 }

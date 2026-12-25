@@ -27,8 +27,6 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material3.Icon
-import androidx.compose.material3.Slider
-import androidx.compose.material3.SliderDefaults
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -142,7 +140,7 @@ internal fun EqualizerScreen(vm: NocturneViewModel, modifier: Modifier = Modifie
 
         // Сравнение: пока кнопка зажата, звук идёт без обработки.
         Text(
-            text = "Удерживайте, чтобы услышать без эквалайзера",
+            text = "Удерживай, чтобы услышать без эквалайзера",
             color = NocturneColors.MainText,
             fontSize = 13.sp,
             textAlign = androidx.compose.ui.text.style.TextAlign.Center,
@@ -309,15 +307,11 @@ private fun EqEffectSlider(
             Text(text = "$shown$unit", color = NocturneColors.SecondaryText, fontSize = 12.sp)
         }
 
-        Slider(
+        CompactSlider(
             value = value,
-            onValueChange = onChange,
-            valueRange = 0f..max,
-            colors = SliderDefaults.colors(
-                thumbColor = Purple,
-                activeTrackColor = Purple,
-                inactiveTrackColor = NocturneColors.overlay(0.12f)
-            )
+            onChange = onChange,
+            range = 0f..max,
+            modifier = Modifier.height(36.dp)
         )
     }
 }
@@ -472,9 +466,9 @@ private fun EqPresetSection(onApply: () -> Unit, onPresetsChanged: () -> Unit) {
             }
         }
 
-        androidx.compose.foundation.layout.FlowRow(
-            horizontalArrangement = Arrangement.spacedBy(8.dp),
-            verticalArrangement = Arrangement.spacedBy(8.dp)
+        Row(
+            modifier = Modifier.horizontalScroll(rememberScrollState()),
+            horizontalArrangement = Arrangement.spacedBy(8.dp)
         ) {
             if (shown == GROUP_MINE) {
                 mine.forEachIndexed { index, preset ->

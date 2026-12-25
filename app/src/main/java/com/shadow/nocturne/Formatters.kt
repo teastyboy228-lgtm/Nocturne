@@ -7,6 +7,14 @@ import java.util.Locale
 /** «1 трек», «2 трека», «5 треков», «11 треков», «21 трек». */
 internal fun formatRussianTrackCount(count: Int): String = russianPlural(count, "трек", "трека", "треков")
 
+/** Подпись над списком групп библиотеки: «773 исполнителя», «17 жанров». */
+internal fun groupCountLabel(section: String, count: Int): String = when (section) {
+    "Исполнитель" -> russianPlural(count, "исполнитель", "исполнителя", "исполнителей")
+    "Альбом" -> russianPlural(count, "альбом", "альбома", "альбомов")
+    "Жанры" -> russianPlural(count, "жанр", "жанра", "жанров")
+    else -> russianPlural(count, "год", "года", "лет")
+}
+
 /** «1 час», «2 часа», «5 часов» — для любых слов с тремя формами. */
 internal fun russianPlural(count: Int, one: String, few: String, many: String): String {
     val lastTwo = count % 100

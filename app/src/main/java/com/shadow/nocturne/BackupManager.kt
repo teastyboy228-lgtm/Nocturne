@@ -36,7 +36,8 @@ internal class RestoreResult(
  * восстановлении на другом устройстве или после переустановки найти их в новой библиотеке.
  *
  * Не входят: фоновое изображение, обложки плейлистов и папка с .lrc (доступ к ним привязан к устройству),
- * очередь, история и недавнее (восстанавливаются сами).
+ * очередь, история и недавнее (восстанавливаются сами), а также ключи Discogs и Last.fm (секреты не должны
+ * лежать открытым текстом в файле копии).
  */
 internal object BackupManager {
     private const val FORMAT = "nocturne-backup"
@@ -53,15 +54,22 @@ internal object BackupManager {
         "nocturne_online_genres",
         "nocturne_genre_grouping",
         "smart_playlists",
-        "auto_resume"
+        "auto_resume",
+        "nocturne_ui2",
+        "nocturne_profiles",
+        "nocturne_output_profiles",
+        "nocturne_background",
+        "nocturne_lyrics_sources",
+        "nocturne_online_covers",
+        "nocturne_lyric_offsets"
     )
     // Файлы настроек, где ключ — id трека: при восстановлении ключи заменяются id новой библиотеки.
-    private val idKeyedFiles = setOf("ratings", "nocturne_chosen_genres", "nocturne_online_genres")
+    private val idKeyedFiles = setOf("ratings", "nocturne_chosen_genres", "nocturne_online_genres", "nocturne_lyric_offsets")
     private const val HIDDEN_KEY = "hidden_tracks"
     private const val LIBRARY_FILE = "nocturne_library"
 
-    fun fileName(nowMs: Long): String =
-        "nocturne-backup-" + java.text.SimpleDateFormat("yyyyMMdd-HHmm", java.util.Locale.US).format(java.util.Date(nowMs)) + ".json"
+    /** Имя постоянное: новая копия заменяет прежнюю, а не добавляется рядом. */
+    const val FILE_NAME = "nocturne-backup.json"
 
     /** Собирает копию. [library] — все известные треки (включая скрытые) для отпечатков. */
     fun build(
@@ -91,6 +99,7 @@ internal object BackupManager {
         val overrides = MetadataOverrideStore(context).load()
 
         referenced.addAll(overrides.keys)
+        referenced.addAll(ListenStats.trackIds(context))
 
         val known = library.associateBy { it.id }
 
@@ -310,20 +319,7 @@ internal object BackupManager {
                 .commit()
         }
 
-        val playlistArray = JSONArray()
-
-        playlists.forEach { playlist ->
-            playlistArray.put(
-                JSONObject()
-                    .put("id", playlist.id)
-                    .put("name", playlist.name)
-                    .put("trackIds", JSONArray(playlist.trackIds))
-            )
-        }
-
-        context.getSharedPreferences("nocturne_playlists", Context.MODE_PRIVATE).edit()
-            .putString("playlists", playlistArray.toString())
-            .commit()
+        PlaylistRepository(context).savePlaylists(playlists)
 
         data.overrides?.let { saved ->
             val mapped = LinkedHashMap<Long, MetaOverride>()
@@ -333,6 +329,20 @@ internal object BackupManager {
             }
 
             MetadataOverrideStore(context).save(mapped)
+        }
+
+        // Журнал прослушиваний переезжает на id новой библиотеки; неопознанные записи пропускаются.
+        data.events?.let { saved ->
+            val mapped = JSONArray()
+
+            for (i in 0 until saved.length()) {
+                val row = saved.getJSONArray(i)
+                val newId = remapKeyedId(row.getLong(0), backupIds, libraryIds, ::resolve) ?: continue
+
+                mapped.put(JSONArray().put(newId).also { copy -> for (j in 1 until row.length()) copy.put(row.getLong(j)) })
+            }
+
+            ListenStats.import(context, mapped)
         }
 
         favorites.replaceAll(favoriteIds)

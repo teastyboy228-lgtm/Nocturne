@@ -129,7 +129,7 @@ internal fun ColumnScope.FoldersFavoritesScreen(vm: NocturneViewModel) {
                             item {
                                 ScreenHeader(
                                     title = "Папки",
-                                    subtitle = "${folders.size} папок",
+                                    subtitle = russianPlural(folders.size, "папка", "папки", "папок"),
                                     modifier = Modifier.padding(top = 4.dp, bottom = 4.dp)
                                 )
                             }
@@ -323,8 +323,8 @@ internal fun ColumnScope.FoldersFavoritesScreen(vm: NocturneViewModel) {
                                             },
                                             subtitle = when {
                                                 searchQuery.isNotBlank() -> "${displayedTracks.size} найдено"
-                                                showingFavorites || selectedFolderPath != null -> "${displayedTracks.size} треков"
-                                                else -> "${audioTracks.size} треков"
+                                                showingFavorites || selectedFolderPath != null -> formatRussianTrackCount(displayedTracks.size)
+                                                else -> formatRussianTrackCount(audioTracks.size)
                                             },
                                             onBack = if (showingFavorites) goBackFromFavorites else null,
                                             actions = {
@@ -402,7 +402,7 @@ internal fun ColumnScope.FoldersFavoritesScreen(vm: NocturneViewModel) {
                                             subtitle = if (searchQuery.isNotBlank()) {
                                                 "${displayedTracks.size} найдено"
                                             } else {
-                                                "Папка · ${displayedTracks.size} треков"
+                                                "Папка · ${formatRussianTrackCount(displayedTracks.size)}"
                                             },
                                             onBack = {
                                                 selectedFolderPath = null
