@@ -48,3 +48,5 @@ logcat*.txt
 
 screens/
 screens.zip
+
+screens-*/
