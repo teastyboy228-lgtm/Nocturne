@@ -73,8 +73,8 @@ internal fun HomeCategory() {
     Text(
         text = "Стрелки меняют порядок, переключатель скрывает раздел. Подряд идущие быстрые пункты (история, недавние, избранное и другие) остаются в одной карточке.",
         color = NocturneColors.SecondaryText,
-        fontSize = 11.sp,
-        lineHeight = 14.sp,
+        fontSize = 12.sp,
+        lineHeight = 16.sp,
         modifier = Modifier.padding(horizontal = 4.dp)
     )
 }
@@ -92,7 +92,7 @@ private fun HomeSectionRow(
     Row(
         modifier = Modifier
             .fillMaxWidth()
-            .clip(cardShape(12))
+            .clip(cardShape(14))
             .background(NocturneColors.PanelRaised)
             .padding(start = 12.dp, end = 8.dp, top = 2.dp, bottom = 2.dp),
         verticalAlignment = Alignment.CenterVertically
@@ -187,8 +187,8 @@ internal fun InterfaceCategory() {
         text = "«Как в приложении» берёт тему, акцент и скругление активного профиля оформления: переключили профиль — виджет сменил вид. " +
             "«Цвета обложки» окрашивает виджет под играющий трек.",
         color = NocturneColors.SecondaryText,
-        fontSize = 11.sp,
-        lineHeight = 14.sp,
+        fontSize = 12.sp,
+        lineHeight = 16.sp,
         modifier = Modifier.padding(horizontal = 4.dp)
     )
 
@@ -250,8 +250,8 @@ internal fun InterfaceCategory() {
         text = if (iconError) "Система не позволила сменить значок." else
             "Значок на рабочем столе обновится через несколько секунд. На некоторых лаунчерах ярлык, добавленный вручную, исчезнет — достаточно добавить его заново из списка приложений.",
         color = if (iconError) NocturneColors.Danger else NocturneColors.SecondaryText,
-        fontSize = 11.sp,
-        lineHeight = 14.sp,
+        fontSize = 12.sp,
+        lineHeight = 16.sp,
         modifier = Modifier.padding(horizontal = 4.dp)
     )
 }

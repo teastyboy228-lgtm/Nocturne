@@ -45,6 +45,7 @@ internal fun LyricsPage(track: AudioTrack?, positionProvider: () -> Long, onSeek
     ) {
             val context = LocalContext.current
             var onlineVersion by remember { mutableStateOf(0) }
+            ManualLyricsHost { onlineVersion++ }
             val found by produceState<TrackLyrics?>(null, track?.id, LyricsFolder.treeUri, onlineVersion) {
                 value = if (track == null) null else withContext(Dispatchers.IO) {
                     loadTrackLyrics(context, track)
@@ -95,10 +96,13 @@ internal fun LyricsPage(track: AudioTrack?, positionProvider: () -> Long, onSeek
                         Text(
                             text = if (track == null) "Сначала выбери трек" else "У этого трека нет текста: ни в тегах файла, ни в файле .lrc выбранной папки",
                             color = SecondaryText,
-                            fontSize = 13.sp,
+                            fontSize = 14.sp,
                             textAlign = TextAlign.Center
                         )
-                        if (track != null) OnlineLyricsButton(track, syncedOnly = false) { onlineVersion++ }
+                        if (track != null) {
+                            OnlineLyricsButton(track, syncedOnly = false) { onlineVersion++ }
+                            ManualLyricsButtons(track)
+                        }
                     }
                 }
             } else {
@@ -118,11 +122,14 @@ internal fun LyricsPage(track: AudioTrack?, positionProvider: () -> Long, onSeek
                                 modifier = Modifier.fillMaxWidth(),
                                 horizontalAlignment = Alignment.CenterHorizontally
                             ) {
-                                Text("ТЕКСТ ПЕСНИ", color = Purple, fontSize = 11.sp, letterSpacing = 2.sp, fontWeight = FontWeight.Bold)
+                                Text("ТЕКСТ ПЕСНИ", color = Purple, fontSize = 12.sp, letterSpacing = 2.sp, fontWeight = FontWeight.Bold)
                                 Spacer(Modifier.height(18.dp))
                                 Text(track?.title.orEmpty(), color = MainText, fontSize = 20.sp, fontWeight = FontWeight.SemiBold, textAlign = TextAlign.Center)
-                                Text(track?.artist.orEmpty(), color = SecondaryText, fontSize = 13.sp, textAlign = TextAlign.Center)
-                                if (track != null) OnlineLyricsButton(track, syncedOnly = true) { onlineVersion++ }
+                                Text(track?.artist.orEmpty(), color = SecondaryText, fontSize = 14.sp, textAlign = TextAlign.Center)
+                                if (track != null) {
+                                    OnlineLyricsButton(track, syncedOnly = true) { onlineVersion++ }
+                                    ManualLyricsButtons(track)
+                                }
                                 Spacer(Modifier.height(24.dp))
                             }
                         }

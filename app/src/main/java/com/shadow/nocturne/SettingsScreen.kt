@@ -127,7 +127,7 @@ internal fun SettingsScreen(
                     Text(
                         label,
                         color = if (tab == index) NocturneColors.Purple else NocturneColors.SecondaryText,
-                        fontSize = 13.sp,
+                        fontSize = 14.sp,
                         maxLines = 1
                     )
                 }
@@ -163,7 +163,7 @@ internal fun SettingsScreen(
                     Text(
                         text = "Скрытые папки и треки, дубликаты, минимальная длина, громкость треков",
                         color = NocturneColors.SecondaryText,
-                        fontSize = 11.sp
+                        fontSize = 12.sp
                     )
                 }
             }
@@ -187,7 +187,7 @@ internal fun SettingsScreen(
                     Text(
                         text = "Найти треки без исполнителя, альбома и с «мусором» в названии",
                         color = NocturneColors.SecondaryText,
-                        fontSize = 11.sp
+                        fontSize = 12.sp
                     )
                 }
             }
@@ -218,7 +218,7 @@ internal fun SettingsScreen(
                     Text(
                         text = "Любимые, обычные и новые треки в заданной пропорции",
                         color = NocturneColors.SecondaryText,
-                        fontSize = 11.sp
+                        fontSize = 12.sp
                     )
                 }
 
@@ -237,7 +237,7 @@ internal fun SettingsScreen(
                     Row(
                         modifier = Modifier
                             .fillMaxWidth()
-                            .clip(cardShape(16))
+                            .clip(cardShape(18))
                             .background(NocturneColors.PanelRaised)
                             .clickable { modeListOpen = !modeListOpen }
                             .padding(horizontal = 16.dp, vertical = 12.dp),
@@ -253,7 +253,7 @@ internal fun SettingsScreen(
                             Text(
                                 text = "${shuffleMode.ratioLabel} · любимые : обычные : новые",
                                 color = NocturneColors.SecondaryText,
-                                fontSize = 11.sp
+                                fontSize = 12.sp
                             )
                         }
 
@@ -268,7 +268,7 @@ internal fun SettingsScreen(
                         Column(
                             modifier = Modifier
                                 .fillMaxWidth()
-                                .clip(cardShape(16))
+                                .clip(cardShape(18))
                                 .background(NocturneColors.PanelRaised)
                         ) {
                             ShuffleMode.values().forEach { mode ->
@@ -298,7 +298,7 @@ internal fun SettingsScreen(
                                                 ShuffleMode.DISCOVERY -> "Больше треков, которые ещё не слушали"
                                             },
                                             color = NocturneColors.SecondaryText,
-                                            fontSize = 11.sp
+                                            fontSize = 12.sp
                                         )
                                     }
 
@@ -316,7 +316,7 @@ internal fun SettingsScreen(
                             Text(
                                 text = "Любимые — избранное и от 5 прослушиваний · обычные — 1–4 раза · новые — ещё не слушали",
                                 color = NocturneColors.SecondaryText,
-                                fontSize = 11.sp,
+                                fontSize = 12.sp,
                                 modifier = Modifier.padding(horizontal = 16.dp, vertical = 10.dp)
                             )
                         }
@@ -374,7 +374,7 @@ internal fun SettingsScreen(
                         Text(
                             text = "События плеера, переходы, кроссфейд и живые проверки звука пишутся в файл по ходу работы",
                             color = NocturneColors.SecondaryText,
-                            fontSize = 11.sp
+                            fontSize = 12.sp
                         )
                     }
 
@@ -412,7 +412,7 @@ internal fun SettingsScreen(
                         Text(
                             text = "Файл копируется в «Загрузки/Nocturne» и открывается меню «Поделиться»",
                             color = NocturneColors.SecondaryText,
-                            fontSize = 11.sp
+                            fontSize = 12.sp
                         )
                     }
                 }
@@ -436,7 +436,7 @@ internal fun SettingsScreen(
                         Text(
                             text = "Проверит устройство, библиотеку, форматы, диск, аудиотракт, очередь, память и потоки, сохранит отчёт в «Загрузки/Nocturne»",
                             color = NocturneColors.Background.copy(alpha = 0.75f),
-                            fontSize = 11.sp
+                            fontSize = 12.sp
                         )
                     }
                 }
@@ -460,7 +460,7 @@ private fun SettingsSection(
             modifier = if (collapsible) {
                 Modifier
                     .fillMaxWidth()
-                    .clip(cardShape(12))
+                    .clip(cardShape(14))
                     .background(NocturneColors.PanelRaised)
                     .clickable { open = !open }
                     .padding(horizontal = 14.dp, vertical = 14.dp)
@@ -531,7 +531,7 @@ internal fun ThemeCard(
                 Text(
                     text = theme.description,
                     color = NocturneColors.SecondaryText,
-                    fontSize = 11.sp,
+                    fontSize = 12.sp,
                     maxLines = 1
                 )
             }
@@ -554,7 +554,7 @@ internal fun SegmentedChoice(
     selectedIndex: Int,
     onSelect: (Int) -> Unit
 ) {
-    val shape = cardShape(16)
+    val shape = cardShape(18)
 
     Row(
         modifier = Modifier
@@ -570,7 +570,7 @@ internal fun SegmentedChoice(
             Box(
                 modifier = Modifier
                     .weight(1f)
-                    .clip(cardShape(12))
+                    .clip(cardShape(14))
                     .then(if (selected) Modifier.background(softAccentBrush()) else Modifier)
                     .clickable { onSelect(index) }
                     .padding(vertical = 12.dp),
@@ -616,14 +616,14 @@ internal fun ThemePreview(palette: NocturnePalette, modifier: Modifier = Modifie
                 modifier = Modifier
                     .fillMaxWidth()
                     .height(12.dp)
-                    .clip(cardShape(6))
+                    .clip(cardShape(10))
                     .background(palette.panel)
             )
             Box(
                 modifier = Modifier
                     .fillMaxWidth(0.7f)
                     .height(12.dp)
-                    .clip(cardShape(6))
+                    .clip(cardShape(10))
                     .background(palette.panelHigh)
             )
         }
@@ -664,7 +664,7 @@ private fun PersonalizationEntry(onClick: () -> Unit) {
             Text(
                 text = "Маркет: темы, акценты, шрифты, текст песни",
                 color = NocturneColors.SecondaryText,
-                fontSize = 11.sp
+                fontSize = 12.sp
             )
         }
 

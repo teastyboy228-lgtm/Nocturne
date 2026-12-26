@@ -227,7 +227,7 @@ internal fun PlayerTopBar(
             Dialog(onDismissRequest = { showTrackInfo = false }) {
                 Surface(
                     modifier = Modifier.fillMaxWidth(0.96f).heightIn(max = 720.dp),
-                    shape = cardShape(22),
+                    shape = cardShape(18),
                     color = NocturneColors.PanelRaised,
                     tonalElevation = 0.dp
                 ) {
@@ -241,15 +241,15 @@ internal fun PlayerTopBar(
                     ) {
                         Row(verticalAlignment = Alignment.CenterVertically) {
                             Box(
-                                modifier = Modifier.size(42.dp).clip(cardShape(13)).background(Purple.copy(alpha = 0.14f)),
+                                modifier = Modifier.size(42.dp).clip(cardShape(14)).background(Purple.copy(alpha = 0.14f)),
                                 contentAlignment = Alignment.Center
                             ) {
                                 Icon(Icons.Default.GraphicEq, contentDescription = null, tint = Purple, modifier = Modifier.size(23.dp))
                             }
                             Spacer(Modifier.width(12.dp))
                             Column(modifier = Modifier.weight(1f)) {
-                                Text("ИНФОРМАЦИЯ О ТРЕКЕ", color = Purple, fontSize = 10.sp, letterSpacing = 1.5.sp, fontWeight = FontWeight.Bold)
-                                Text(track.title.ifBlank { "Без названия" }, color = MainText, fontSize = 18.sp, fontWeight = FontWeight.SemiBold, maxLines = 3, overflow = TextOverflow.Ellipsis)
+                                Text("ИНФОРМАЦИЯ О ТРЕКЕ", color = Purple, fontSize = 12.sp, letterSpacing = 1.5.sp, fontWeight = FontWeight.Bold)
+                                Text(track.title.ifBlank { "Без названия" }, color = MainText, fontSize = 20.sp, fontWeight = FontWeight.SemiBold, maxLines = 3, overflow = TextOverflow.Ellipsis)
                             }
                         }
                         HorizontalDivider(color = NocturneColors.overlay(0.08f))
@@ -276,7 +276,7 @@ internal fun PlayerTopBar(
             title = { Text("Сохранить очередь", color = MainText, fontWeight = FontWeight.SemiBold) },
             text = {
                 Column {
-                    Text("Очередь будет сохранена как новый плейлист.", color = SecondaryText, fontSize = 13.sp)
+                    Text("Очередь будет сохранена как новый плейлист.", color = SecondaryText, fontSize = 14.sp)
                     Spacer(Modifier.height(12.dp))
                     OutlinedTextField(
                         value = newQueuePlaylistName,
@@ -332,7 +332,7 @@ internal fun PlayerTabs(
                 .width(tabWidth)
                 .fillMaxHeight()
                 .padding(3.dp)
-                .clip(cardShape(17))
+                .clip(cardShape(18))
                 .background(softAccentBrush())
         )
 

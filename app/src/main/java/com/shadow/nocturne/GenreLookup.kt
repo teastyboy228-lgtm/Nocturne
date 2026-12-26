@@ -1,9 +1,6 @@
 package com.shadow.nocturne
 
-import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.async
-import kotlinx.coroutines.awaitAll
-import kotlinx.coroutines.coroutineScope
+import java.net.SocketTimeoutException
 
 /**
  * Голоса источников. [answered] — сколько источников ответило, [complete] — ответили все, кого стоило
@@ -11,13 +8,16 @@ import kotlinx.coroutines.coroutineScope
  */
 internal class GenreVotes(val ballots: List<GenreBallot>, val answered: Int, val complete: Boolean)
 
+/** Сколько ждать источники на один трек. Опоздавший запрос доходит до конца сам и заполняет кэш. */
+private const val ANSWER_LIMIT_MS = 6_000L
+
 /** Опрашивает источники жанров одновременно. iTunes сюда не входит: у него жёсткий лимит запросов. */
 internal object GenreLookup {
     private class Source(val name: String, val weight: Double, val ask: () -> List<String>)
 
     suspend fun collect(
         artist: String, title: String, durationMs: Long, withDiscogsAndMusicBrainz: Boolean = true
-    ): GenreVotes = coroutineScope {
+    ): GenreVotes {
         val main = GenreAudit.mainArtist(artist).ifBlank { artist }
         val sources = mutableListOf<Source>()
 
@@ -45,13 +45,19 @@ internal object GenreLookup {
         }
 
         val (paused, ready) = sources.partition { SourceHealth.isDown(it.name) }
-        val replies = ready.map { source -> async(Dispatchers.IO) { source to Reply.of(source.ask) } }.awaitAll()
+        val replies = askAll(ANSWER_LIMIT_MS, ready.map { it.ask })
         val ballots = mutableListOf<GenreBallot>()
         var answered = 0
         // Отклонённый ключ не делает ответ неполным: такой источник просто не голосует.
         var complete = paused.all { it.name == "Last.fm" && LastFm.rejected }
 
-        replies.forEach { (source, reply) ->
+        ready.zip(replies).forEach { (source, reply) ->
+            if (reply == null) {
+                SourceHealth.failed(source.name, SocketTimeoutException())
+                complete = false
+                return@forEach
+            }
+
             val error = reply.error
 
             when {
@@ -71,6 +77,6 @@ internal object GenreLookup {
             }
         }
 
-        GenreVotes(ballots, answered, complete)
+        return GenreVotes(ballots, answered, complete)
     }
 }

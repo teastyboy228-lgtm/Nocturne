@@ -80,8 +80,8 @@ internal fun formatMediaDate(seconds: Long?): String {
 @Composable
 internal fun TrackInfoLine(label: String, value: String) {
     Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
-        Text(label, color = SecondaryText, fontSize = 11.sp)
-        Text(value.ifBlank { "Неизвестно" }, color = MainText, fontSize = 13.sp)
+        Text(label, color = SecondaryText, fontSize = 12.sp)
+        Text(value.ifBlank { "Неизвестно" }, color = MainText, fontSize = 14.sp)
     }
 }
 

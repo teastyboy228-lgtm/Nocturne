@@ -228,13 +228,17 @@ internal suspend fun NocturneViewModel.publishGenres(tracks: List<AudioTrack>, b
             rawGenres
         )
     }
+    val chosen = OnlineGenres.chosen(context)
     val evidence = withContext(Dispatchers.Default) {
         tracks.map { t ->
+            // Выбранный пользователем жанр заменяет тег файла и при группировке.
+            val own = chosen[t.id]
+
             GenreEvidence(
                 t.id, t.artist, t.title,
                 detailed = resolution.allById[t.id].orEmpty(),
-                file = Genres.parse(fileGenres[t.id]).map { it.second },
-                notFound = t.id.toString() in notFound
+                file = Genres.parse(own ?: fileGenres[t.id]).map { it.second },
+                notFound = own == null && t.id.toString() in notFound
             )
         }
     }

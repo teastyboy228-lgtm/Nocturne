@@ -2,6 +2,8 @@ package com.shadow.nocturne
 
 import android.net.Uri
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
 import org.json.JSONObject
 
 /** Жанр из iTunes для проверки библиотеки: запасной вариант, когда остальные ничего не знают. */
@@ -9,7 +11,12 @@ internal object ITunesGenre {
     /** iTunes пускает около 20 запросов в минуту. */
     private const val PAUSE_MS = 3100L
 
-    suspend fun lookup(track: AudioTrack): List<String> {
+    // Лимит общий: треки проверяются по несколько сразу, а к iTunes ходят по очереди.
+    private val turn = Mutex()
+
+    suspend fun lookup(track: AudioTrack): List<String> = turn.withLock { search(track) }
+
+    private suspend fun search(track: AudioTrack): List<String> {
         val version = TrackVersion.of(track)
         var artist = version.artist
         var title = version.title

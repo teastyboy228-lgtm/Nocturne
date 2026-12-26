@@ -39,7 +39,7 @@ internal fun GenreGroupingControls(vm: NocturneViewModel) {
         Toast.makeText(context, if (saved) "Список сохранён" else "Не удалось сохранить", Toast.LENGTH_SHORT).show()
     }
 
-    Text("Объединение похожих жанров", color = NocturneColors.MainText, fontSize = 13.sp)
+    Text("Объединение похожих жанров", color = NocturneColors.MainText, fontSize = 14.sp)
     Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
         GenreLevel.entries.forEach { item ->
             FilterChip(selected = item == level, onClick = {

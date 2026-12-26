@@ -80,7 +80,7 @@ internal fun ScreenHeader(
             Text(
                 text = title,
                 color = NocturneColors.MainText,
-                fontSize = 22.sp,
+                fontSize = 24.sp,
                 fontWeight = FontWeight.Bold,
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis
@@ -119,8 +119,8 @@ internal fun PlayShuffleRow(
             modifier = Modifier
                 .weight(1f)
                 .height(42.dp)
-                .clip(cardShape(12))
-                .accentBackground(cardShape(12))
+                .clip(cardShape(14))
+                .accentBackground(cardShape(14))
                 .clickable(enabled = enabled, onClick = onPlay),
             horizontalArrangement = Arrangement.Center,
             verticalAlignment = Alignment.CenterVertically
@@ -144,7 +144,7 @@ internal fun PlayShuffleRow(
             modifier = Modifier
                 .weight(1f)
                 .height(42.dp)
-                .clip(cardShape(12))
+                .clip(cardShape(14))
                 .background(NocturneColors.panelRaised(OpacityElement.Controls))
                 .clickable(enabled = enabled, onClick = onShuffle),
             horizontalArrangement = Arrangement.Center,
@@ -210,7 +210,7 @@ internal fun EmptyState(
         Text(
             text = message,
             color = NocturneColors.SecondaryText,
-            fontSize = 13.sp,
+            fontSize = 14.sp,
             textAlign = TextAlign.Center
         )
     }

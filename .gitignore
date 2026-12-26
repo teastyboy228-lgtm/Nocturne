@@ -45,3 +45,6 @@ nocturne-*.txt
 
 hiber*.txt
 logcat*.txt
+
+screens/
+screens.zip

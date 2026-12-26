@@ -37,7 +37,14 @@ internal class MetaSuggestion(
 )
 
 /** Сохранённое исправление: null — поле не менялось. */
-internal data class MetaOverride(val title: String? = null, val artist: String? = null, val album: String? = null)
+internal data class MetaOverride(
+    val title: String? = null,
+    val artist: String? = null,
+    val album: String? = null,
+    val year: Int? = null,
+    val trackNumber: Int? = null,
+    val discNumber: Int? = null
+)
 
 internal object MetadataGuesser {
     private val genericFolders = setOf(
@@ -221,7 +228,9 @@ internal object MetadataGuesser {
             fun clean(value: String?) = value.orEmpty().replace('\t', ' ').replace('\n', ' ')
 
             append(id).append('\t').append(clean(item.title)).append('\t')
-                .append(clean(item.artist)).append('\t').append(clean(item.album)).append('\n')
+                .append(clean(item.artist)).append('\t').append(clean(item.album)).append('\t')
+                .append(item.year ?: "").append('\t').append(item.trackNumber ?: "").append('\t')
+                .append(item.discNumber ?: "").append('\n')
         }
     }
 
@@ -237,7 +246,11 @@ internal object MetadataGuesser {
             result[id] = MetaOverride(
                 title = parts[1].ifBlank { null },
                 artist = parts[2].ifBlank { null },
-                album = parts[3].ifBlank { null }
+                album = parts[3].ifBlank { null },
+                // Старые файлы и копии содержат только четыре колонки.
+                year = parts.getOrNull(4)?.toIntOrNull(),
+                trackNumber = parts.getOrNull(5)?.toIntOrNull(),
+                discNumber = parts.getOrNull(6)?.toIntOrNull()
             )
         }
 
@@ -254,7 +267,7 @@ internal object MetadataGuesser {
         for (suggestion in accepted) {
             val old = result[suggestion.id] ?: MetaOverride()
 
-            result[suggestion.id] = MetaOverride(
+            result[suggestion.id] = old.copy(
                 title = suggestion.changes.firstOrNull { it.field == MetaField.TITLE }?.new ?: old.title,
                 artist = suggestion.changes.firstOrNull { it.field == MetaField.ARTIST }?.new ?: old.artist,
                 album = suggestion.changes.firstOrNull { it.field == MetaField.ALBUM }?.new ?: old.album

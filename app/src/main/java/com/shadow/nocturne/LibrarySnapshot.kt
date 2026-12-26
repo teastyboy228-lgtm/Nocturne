@@ -15,7 +15,10 @@ internal object LibrarySnapshot {
                 track.copy(
                     title = fix.title ?: track.title,
                     artist = fix.artist ?: track.artist,
-                    album = fix.album ?: track.album
+                    album = fix.album ?: track.album,
+                    year = fix.year ?: track.year,
+                    trackNumber = fix.trackNumber ?: track.trackNumber,
+                    discNumber = fix.discNumber ?: track.discNumber
                 )
             }
         }

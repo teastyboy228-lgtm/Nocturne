@@ -85,7 +85,7 @@ private fun WeeklyMixCard(
             Text(
                 text = "MIX ${number.toString().padStart(2, '0')}",
                 color = Color.White.copy(alpha = 0.85f),
-                fontSize = 10.sp,
+                fontSize = 12.sp,
                 fontWeight = FontWeight.Bold,
                 letterSpacing = 1.5.sp,
                 modifier = Modifier
@@ -113,7 +113,7 @@ private fun WeeklyMixCard(
             Text(
                 text = mix.title,
                 color = MainText,
-                fontSize = 13.sp,
+                fontSize = 14.sp,
                 fontWeight = FontWeight.SemiBold,
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis
@@ -121,7 +121,7 @@ private fun WeeklyMixCard(
             Text(
                 text = formatRussianTrackCount(mix.trackIds.size),
                 color = SecondaryText,
-                fontSize = 11.sp,
+                fontSize = 12.sp,
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis
             )

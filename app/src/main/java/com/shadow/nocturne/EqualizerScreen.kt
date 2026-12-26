@@ -105,7 +105,7 @@ internal fun EqualizerScreen(vm: NocturneViewModel, modifier: Modifier = Modifie
             Text(
                 text = "Эквалайзер",
                 color = NocturneColors.MainText,
-                fontSize = 22.sp,
+                fontSize = 24.sp,
                 fontWeight = FontWeight.SemiBold,
                 modifier = Modifier
                     .weight(1f)
@@ -142,7 +142,7 @@ internal fun EqualizerScreen(vm: NocturneViewModel, modifier: Modifier = Modifie
         Text(
             text = "Удерживай, чтобы услышать без эквалайзера",
             color = NocturneColors.MainText,
-            fontSize = 13.sp,
+            fontSize = 14.sp,
             textAlign = androidx.compose.ui.text.style.TextAlign.Center,
             modifier = Modifier
                 .fillMaxWidth()
@@ -181,7 +181,7 @@ internal fun EqualizerScreen(vm: NocturneViewModel, modifier: Modifier = Modifie
                     Text(
                         text = formatGainDb(gain, maxLevel),
                         color = NocturneColors.SecondaryText,
-                        fontSize = 10.sp
+                        fontSize = 12.sp
                     )
 
                     EqBandSlider(
@@ -209,7 +209,7 @@ internal fun EqualizerScreen(vm: NocturneViewModel, modifier: Modifier = Modifie
                     Text(
                         text = formatFrequency(freqs[band]),
                         color = NocturneColors.MainText,
-                        fontSize = 11.sp
+                        fontSize = 12.sp
                     )
                 }
             }
@@ -276,7 +276,7 @@ private fun EqChip(label: String, selected: Boolean, onLongClick: (() -> Unit)? 
         verticalAlignment = Alignment.CenterVertically
     ) {
         if (starred) Icon(Icons.Default.Star, contentDescription = "В избранном", tint = color, modifier = Modifier.padding(end = 4.dp).size(14.dp))
-        Text(label, color = color, fontSize = 13.sp, fontWeight = if (selected) FontWeight.SemiBold else FontWeight.Normal)
+        Text(label, color = color, fontSize = 14.sp, fontWeight = if (selected) FontWeight.SemiBold else FontWeight.Normal)
     }
 }
 
@@ -455,7 +455,7 @@ private fun EqPresetSection(onApply: () -> Unit, onPresetsChanged: () -> Unit) {
                 Text(
                     text = tab,
                     color = if (on) NocturneColors.Purple else NocturneColors.SecondaryText,
-                    fontSize = 13.sp,
+                    fontSize = 14.sp,
                     fontWeight = if (on) FontWeight.SemiBold else FontWeight.Normal,
                     modifier = Modifier
                         .clip(RoundedCornerShape(50))
@@ -529,13 +529,13 @@ private fun EqPresetSection(onApply: () -> Unit, onPresetsChanged: () -> Unit) {
         Text(
             text = if (shown == GROUP_MINE) "Долгое нажатие — удалить пресет" else "Долгое нажатие — в избранное",
             color = NocturneColors.SecondaryText,
-            fontSize = 11.sp
+            fontSize = 12.sp
         )
 
         Text(
             text = if (mine.size >= MAX_USER_EQ_PRESETS) "Сохранено максимум пресетов ($MAX_USER_EQ_PRESETS)" else "Сохранить текущий звук как пресет",
             color = NocturneColors.MainText,
-            fontSize = 13.sp,
+            fontSize = 14.sp,
             textAlign = androidx.compose.ui.text.style.TextAlign.Center,
             modifier = Modifier
                 .fillMaxWidth()

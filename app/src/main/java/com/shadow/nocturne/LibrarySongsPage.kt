@@ -74,7 +74,7 @@ internal fun SectionHeader(label: String) {
     Text(
         text = label,
         color = Purple,
-        fontSize = 13.sp,
+        fontSize = 14.sp,
         fontWeight = FontWeight.Bold,
         modifier = Modifier.fillMaxWidth().padding(start = 6.dp, top = 12.dp, bottom = 2.dp)
     )
@@ -116,7 +116,7 @@ internal fun SongsPage(vm: NocturneViewModel, filtered: List<AudioTrack>, listSt
             ) {
                 // Итог по всей библиотеке уже есть в заголовке: здесь он нужен, только когда список отфильтрован.
                 if (filtered.size != audioTracks.size) {
-                    Text(summaryOf(filtered), color = SecondaryText, fontSize = 13.sp, modifier = Modifier.weight(1f))
+                    Text(summaryOf(filtered), color = SecondaryText, fontSize = 14.sp, modifier = Modifier.weight(1f))
                 } else {
                     Spacer(Modifier.weight(1f))
                 }

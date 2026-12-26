@@ -189,14 +189,14 @@ internal fun OnlineLookupDialog(vm: NocturneViewModel) {
                     list.isEmpty() -> "Подходящих записей не найдено"
                     else -> "Выбери запись:"
                 }
-                Text(message, color = NocturneColors.MainText, fontSize = 13.sp, modifier = Modifier.padding(vertical = 8.dp))
+                Text(message, color = NocturneColors.MainText, fontSize = 14.sp, modifier = Modifier.padding(vertical = 8.dp))
                 list?.forEach { c ->
                     Column(Modifier.fillMaxWidth().clickable { chosen = c }.padding(vertical = 8.dp)) {
                         Text("${c.artist} — ${c.title}", color = if (chosen === c) NocturneColors.Purple else NocturneColors.MainText, fontSize = 14.sp)
                         Text(
                             listOf(c.album, c.year, c.genre, formatDuration(c.durationMs), "совпадение ${(c.score * 100).toInt()}%")
                                 .filter { it.isNotBlank() }.joinToString(" · "),
-                            color = NocturneColors.SecondaryText, fontSize = 11.sp
+                            color = NocturneColors.SecondaryText, fontSize = 12.sp
                         )
                     }
                 }

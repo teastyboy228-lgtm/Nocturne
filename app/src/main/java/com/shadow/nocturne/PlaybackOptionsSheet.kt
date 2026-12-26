@@ -209,7 +209,7 @@ private fun OptionsCard(content: @Composable () -> Unit) {
     Column(
         modifier = Modifier
             .fillMaxWidth()
-            .clip(cardShape(16))
+            .clip(cardShape(18))
             .background(NocturneColors.overlay(0.04f))
             .padding(14.dp),
         verticalArrangement = Arrangement.spacedBy(10.dp)
@@ -226,11 +226,11 @@ private fun OptionsSection(title: String, value: String, content: @Composable ()
             Text(
                 text = title,
                 color = MainText,
-                fontSize = 15.sp,
+                fontSize = 16.sp,
                 fontWeight = FontWeight.SemiBold,
                 modifier = Modifier.weight(1f)
             )
-            Text(text = value, color = SecondaryText, fontSize = 13.sp)
+            Text(text = value, color = SecondaryText, fontSize = 14.sp)
         }
         content()
     }
@@ -255,7 +255,7 @@ private fun OptionChip(label: String, selected: Boolean, onClick: () -> Unit) {
     Text(
         text = label,
         color = if (selected) Purple else MainText,
-        fontSize = 13.sp,
+        fontSize = 14.sp,
         fontWeight = if (selected) FontWeight.SemiBold else FontWeight.Normal,
         maxLines = 1,
         modifier = Modifier

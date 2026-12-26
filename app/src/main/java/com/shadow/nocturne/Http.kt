@@ -27,7 +27,7 @@ internal class HttpError(val code: Int) : IOException("HTTP $code") {
  */
 internal object NetworkIdentity {
     const val CONTACT = "https://github.com/teastyboy228-lgtm/Nocturne"
-    const val userAgent = "Nocturne/1.80 ( $CONTACT )"
+    const val userAgent = "Nocturne/1.81 ( $CONTACT )"
 
     /** Заменён ли адрес-заглушка на настоящий. */
     val hasContact get() = !CONTACT.endsWith("@example.com")

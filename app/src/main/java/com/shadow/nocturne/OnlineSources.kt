@@ -15,24 +15,30 @@ internal class TrackVersion(val artist: String, val title: String, val tag: Stri
     val speedChanged get() = tag == "nightcore" || tag == "sped up" || tag == "slowed"
 
     companion object {
-        private val marker = Regex("(nightcore|sped[ -]?up|speed[ -]?up|slowed|reverb|remix)", RegexOption.IGNORE_CASE)
-        private val bracketed = Regex("[\\(\\[][^\\)\\]]*(nightcore|sped|speed up|slowed|reverb|remix)[^\\)\\]]*[\\)\\]]", RegexOption.IGNORE_CASE)
+        private val marker = Regex("(nightcore|sped[ -]?up|speed[ -]?up|slowed|reverb|remix|cover|кавер)", RegexOption.IGNORE_CASE)
+        private val bracketed = Regex("[\\(\\[][^\\)\\]]*(nightcore|sped|speed up|slowed|reverb|remix|cover|кавер)[^\\)\\]]*[\\)\\]]", RegexOption.IGNORE_CASE)
         private val loose = Regex("\\b(nightcore|sped[ -]?up|speed[ -]?up|slowed( *(\\+|&|and) *reverb(ed)?)?)\\b", RegexOption.IGNORE_CASE)
+
+        /** «… - XYZ Remix», «… | Rock Cover»: хвост после разделителя с пометкой версии. */
+        private val tail = Regex("\\s+[-–|~]\\s+[^-–|~]*\\b(remix|cover|кавер|version)\\b[^-–|~]*$", RegexOption.IGNORE_CASE)
 
         fun of(track: AudioTrack): TrackVersion {
             val all = "${track.artist} ${track.title} ${track.fileName}".lowercase()
-            val found = marker.find(all)?.value
+            val found = marker.findAll(all).map { it.value }.firstOrNull { it != "cover" && it != "кавер" }
+                ?: (bracketed.find(all) ?: tail.find(track.title))?.value
             val tag = when {
                 found == null -> null
                 "nightcore" in all -> "nightcore"
                 "sped" in all || "speed up" in all || "speed-up" in all -> "sped up"
                 "slowed" in all -> "slowed"
+                "cover" in all || "кавер" in all -> "cover"
                 else -> "remix"
             }
             var artist = if (MetadataGuesser.isMissing(track.artist) || track.artist.contains("nightcore", true)) "" else track.artist
             var title = loose.replace(bracketed.replace(MetadataGuesser.cleanTitle(track.title).ifBlank { track.title }, " "), " ")
                 .trim().trim('-', '–', '|', '~', ' ')
             if (artist.isBlank()) MetadataGuesser.splitArtistTitle(title)?.let { artist = it.first; title = it.second }
+            title = tail.replace(title, "").trim()
             return TrackVersion(artist, title.ifBlank { track.title }, tag)
         }
     }
@@ -150,11 +156,21 @@ internal object ArtistGenres {
     private val genreWord = Regex("rock|metal|synth|dubstep|drum|blues|country|classical|soundtrack|emo|djent|trap|drill|pop|punk|rap|hip.?hop|core|electro|folk|indie|house|techno|wave|grunge|ska|reggae|jazz|trance|ambient|phonk|shanson|шансон|рок|рэп|поп")
     private val regional = setOf("Rock", "Pop", "Hip-Hop")
 
+    private val locks = java.util.concurrent.ConcurrentHashMap<String, Any>()
+
     fun lookup(artist: String): String? {
         val key = Genres.squash(artist)
         if (key.isEmpty()) return null
         ensureLoaded()
         cached(key)?.let { return it.ifEmpty { null } }
+
+        return synchronized(locks.computeIfAbsent(key) { Any() }) {
+            val ready = cached(key)
+            if (ready != null) ready.ifEmpty { null } else request(artist, key)
+        }
+    }
+
+    private fun request(artist: String, key: String): String? {
         val query = "artist:\"" + artist.replace("\"", " ").replace("\\", " ") + "\""
         val list = JSONObject(httpGet("https://musicbrainz.org/ws/2/artist?fmt=json&limit=5&query=" + Uri.encode(query)))
             .getJSONArray("artists")
@@ -252,8 +268,33 @@ internal object LyricsProviders {
             started.forEach { it.cancel() }
         }
 
+        // Для ремиксов, каверов и Nightcore своей записи часто нет: берём слова оригинала без таймингов.
+        if (plain == null && !syncedOnly && version.tag != null && sources.any { it.name == "LRCLIB" }) {
+            val reply = withTimeoutOrNull(SOURCES_LIMIT_MS) { startSource { originalWords(version) }.await() }
+            reply?.value?.let { return LyricsOutcome(it, failures, sources.size) }
+        }
+
         if (plain == null && failures == sources.size) throw lastError!!
         return LyricsOutcome(if (syncedOnly) null else plain, failures, sources.size)
+    }
+
+    /** Поиск только по названию: исполнитель и длительность у версии другие. Название должно совпасть полностью. */
+    private fun originalWords(version: TrackVersion): String? {
+        val title = OnlineMatch.baseTitle(version.title)
+        val wanted = OnlineMatch.tokens(title)
+
+        if (wanted.isEmpty()) return null
+
+        val same = lrclibSearch(title).filter {
+            OnlineMatch.tokens(OnlineMatch.baseTitle(it.optString("trackName"))) == wanted && it.textOf("plainLyrics") != null
+        }
+        val artist = OnlineMatch.tokens(version.artist)
+        val byArtist = same.firstOrNull { OnlineMatch.tokens(it.optString("artistName")).any { word -> word in artist } }
+        // Без совпадения по исполнителю короткое название («Alive») слишком неоднозначно.
+        val best = byArtist ?: same.firstOrNull().takeIf { wanted.size >= 2 } ?: return null
+
+        return "Слова оригинала: " + best.optString("artistName") + " — " + best.optString("trackName") +
+            "\n\n" + best.textOf("plainLyrics")
     }
 
     /** Подходит ли длительность; возвращает множитель для таймингов или null. */

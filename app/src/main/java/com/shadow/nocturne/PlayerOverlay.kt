@@ -1,5 +1,19 @@
 package com.shadow.nocturne
 
+import kotlin.coroutines.cancellation.CancellationException
+import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.Modifier
+import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.Box
+import androidx.compose.animation.slideOutVertically
+import androidx.compose.animation.slideInVertically
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.core.tween
+import androidx.compose.animation.core.Animatable
+import androidx.compose.animation.AnimatedVisibility
+import androidx.activity.compose.PredictiveBackHandler
 import android.util.Log
 import android.widget.Toast
 import androidx.compose.foundation.layout.size
@@ -21,7 +35,32 @@ internal fun PlayerOverlay(vm: NocturneViewModel) {
 
     with<NocturneViewModel, Unit>(vm) {
             // Единый экран плеера: «Песня», «Текст» и «Очередь» листаются свайпом.
-            if (showingNowPlaying) {
+            val backProgress = remember { Animatable(0f) }
+            val scope = rememberCoroutineScope()
+
+            LaunchedEffect(showingNowPlaying) { if (showingNowPlaying) backProgress.snapTo(0f) }
+
+            // Пока поверх плеера открыт другой экран или идёт выбор треков, «назад» сначала закрывает их.
+            PredictiveBackHandler(
+                enabled = showingNowPlaying && !selection.mode && !showEqualizer && !showMetadataFix &&
+                    !showLibraryManager && !showPersonalization
+            ) { events ->
+                try {
+                    events.collect { backProgress.snapTo(it.progress) }
+                    showingNowPlaying = false
+                    nowPlayingSection = "Песня"
+                } catch (cancel: CancellationException) {
+                    scope.launch { backProgress.animateTo(0f) }
+                    throw cancel
+                }
+            }
+
+            // Плеер выезжает снизу, со стороны мини-плеера, и уезжает туда же.
+            AnimatedVisibility(
+                visible = showingNowPlaying,
+                enter = slideInVertically(tween(280)) { it } + fadeIn(tween(200)),
+                exit = slideOutVertically(tween(220)) { it } + fadeOut(tween(220))
+            ) {
                 // Порядок и треки очереди пересчитываем только при изменении очереди.
                 val visibleQueueIndices = remember(displayedQueueIndices, queueTrackIds) {
                     val displayed = displayedQueueIndices
@@ -61,6 +100,14 @@ internal fun PlayerOverlay(vm: NocturneViewModel) {
                     }
                 }
 
+                Box(
+                    Modifier.fillMaxSize().graphicsLayer {
+                        val progress = backProgress.value
+                        scaleX = 1f - 0.08f * progress
+                        scaleY = 1f - 0.08f * progress
+                        translationY = size.height * 0.12f * progress
+                    }
+                ) {
                 PlayerHost(
                     section = nowPlayingSection,
                     onSectionChange = { nowPlayingSection = it },
@@ -262,6 +309,7 @@ internal fun PlayerOverlay(vm: NocturneViewModel) {
                         }
                     }
                 )
+                }
             }
     }
 }

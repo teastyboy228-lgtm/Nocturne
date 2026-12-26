@@ -197,7 +197,7 @@ internal fun ColumnScope.FoldersFavoritesScreen(vm: NocturneViewModel) {
                                                     .substringAfterLast('/')
                                                     .ifBlank { "Музыка" },
                                                 color = MainText,
-                                                fontSize = 15.sp,
+                                                fontSize = 16.sp,
                                                 fontWeight = FontWeight.Medium,
                                                 maxLines = 1,
                                                 overflow = TextOverflow.Ellipsis
@@ -208,7 +208,7 @@ internal fun ColumnScope.FoldersFavoritesScreen(vm: NocturneViewModel) {
                                             Text(
                                                 text = folderPath,
                                                 color = SecondaryText,
-                                                fontSize = 10.sp,
+                                                fontSize = 12.sp,
                                                 maxLines = 1,
                                                 overflow = TextOverflow.Ellipsis
                                             )
@@ -219,7 +219,7 @@ internal fun ColumnScope.FoldersFavoritesScreen(vm: NocturneViewModel) {
                                         Text(
                                             text = formatRussianTrackCount(trackCount),
                                             color = SecondaryText,
-                                            fontSize = 11.sp
+                                            fontSize = 12.sp
                                         )
 
                                         Spacer(Modifier.width(8.dp))
@@ -421,7 +421,7 @@ internal fun ColumnScope.FoldersFavoritesScreen(vm: NocturneViewModel) {
                                         Text(
                                             text = selectedFolderPath ?: "",
                                             color = SecondaryText,
-                                            fontSize = 11.sp,
+                                            fontSize = 12.sp,
                                             maxLines = 2,
                                             overflow = TextOverflow.Ellipsis
                                         )

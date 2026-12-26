@@ -1,5 +1,6 @@
 package com.shadow.nocturne
 
+import androidx.compose.ui.BiasAlignment
 import androidx.compose.foundation.layout.size
 import androidx.compose.material3.Icon
 import androidx.compose.material.icons.filled.Image
@@ -84,13 +85,20 @@ internal fun BackgroundImageLayer(modifier: Modifier = Modifier, blurScale: Floa
         val height = constraints.maxHeight.toFloat()
         val zoom = AppBackground.zoom
         val (maxX, maxY) = BackgroundMath.maxPanPx(bitmap.width, bitmap.height, width, height, zoom)
-        val translationX = BackgroundMath.translationPx(AppBackground.panX, maxX)
-        val translationY = BackgroundMath.translationPx(AppBackground.panY, maxY)
+        val panX = AppBackground.panX.coerceIn(-1f, 1f)
+        val panY = AppBackground.panY.coerceIn(-1f, 1f)
+        // Картинка обрезается по границам Image. Обрезанные края показываются выравниванием внутри них,
+        // а сдвигом слоя — только запас от масштаба, иначе вместе с картинкой уезжает край и видна пустая полоса.
+        val zoomX = (width * (zoom - 1f) / 2f).coerceIn(0f, maxX)
+        val zoomY = (height * (zoom - 1f) / 2f).coerceIn(0f, maxY)
+        val translationX = BackgroundMath.translationPx(panX, zoomX)
+        val translationY = BackgroundMath.translationPx(panY, zoomY)
 
         Image(
             bitmap = bitmap,
             contentDescription = null,
             contentScale = ContentScale.Crop,
+            alignment = BiasAlignment(-panX, -panY),
             modifier = Modifier
                 .fillMaxSize()
                 .graphicsLayer {
@@ -129,16 +137,16 @@ internal fun SliderBlock(
     Column(
         modifier = Modifier
             .fillMaxWidth()
-            .clip(cardShape(12))
+            .clip(cardShape(14))
             .background(NocturneColors.PanelRaised)
             .padding(start = 12.dp, end = 12.dp, top = 8.dp, bottom = 2.dp)
     ) {
         Row(verticalAlignment = Alignment.CenterVertically) {
-            Text(title.lowercase().replaceFirstChar { it.uppercase() }, color = NocturneColors.MainText, fontSize = 13.sp, fontWeight = FontWeight.Medium, modifier = Modifier.weight(1f))
+            Text(title.lowercase().replaceFirstChar { it.uppercase() }, color = NocturneColors.MainText, fontSize = 14.sp, fontWeight = FontWeight.Medium, modifier = Modifier.weight(1f))
             Text(valueText, color = NocturneColors.Purple, fontSize = 12.sp, fontWeight = FontWeight.SemiBold)
         }
 
-        if (hint != null) Text(hint, color = NocturneColors.SecondaryText, fontSize = 11.sp, lineHeight = 14.sp)
+        if (hint != null) Text(hint, color = NocturneColors.SecondaryText, fontSize = 12.sp, lineHeight = 16.sp)
 
         CompactSlider(value = value, onChange = onChange, range = range)
     }
@@ -153,11 +161,11 @@ private fun ActionPill(text: String, modifier: Modifier = Modifier, accent: Bool
             accent -> NocturneColors.Purple
             else -> NocturneColors.MainText
         },
-        fontSize = 13.sp,
+        fontSize = 14.sp,
         fontWeight = FontWeight.SemiBold,
         textAlign = TextAlign.Center,
         modifier = modifier
-            .clip(cardShape(12))
+            .clip(cardShape(14))
             .background(if (accent && enabled) NocturneColors.PurpleSoft else NocturneColors.PanelRaised)
             .clickable(enabled = enabled) { Haptics.click(); onClick() }
             .padding(horizontal = 14.dp, vertical = 9.dp)
@@ -204,7 +212,7 @@ internal fun BackgroundCategory() {
             modifier = Modifier
                 .fillMaxWidth(0.55f)
                 .aspectRatio(screenW / screenH)
-                .clip(cardShape(22))
+                .clip(cardShape(18))
                 .background(NocturneColors.Background)
                 .pointerInput(AppBackground.bitmap) {
                     detectTransformGestures { _, pan, zoomChange, _ ->
@@ -233,7 +241,7 @@ internal fun BackgroundCategory() {
                 Text(
                     text = if (busy) "Загрузка…" else "Изображение не выбрано",
                     color = NocturneColors.SecondaryText,
-                    fontSize = 13.sp,
+                    fontSize = 14.sp,
                     textAlign = TextAlign.Center,
                     modifier = Modifier.padding(16.dp)
                 )

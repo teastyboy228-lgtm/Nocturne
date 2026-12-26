@@ -34,3 +34,6 @@
 -keep class androidx.sqlite.** { *; }
 -dontwarn androidx.glance.**
 -dontwarn androidx.work.**
+
+# TagLib: нативный код создаёт эти классы по имени.
+-keep class com.kyant.taglib.** { *; }

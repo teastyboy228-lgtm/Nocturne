@@ -168,10 +168,10 @@ internal fun SyncedLyricsView(
     ) {
         item(key = "header") {
             Column(modifier = Modifier.fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally) {
-                Text("ТЕКСТ ПЕСНИ · СИНХРОННО", color = NocturneColors.Purple, fontSize = 11.sp, letterSpacing = 2.sp, fontWeight = androidx.compose.ui.text.font.FontWeight.Bold)
+                Text("ТЕКСТ ПЕСНИ · СИНХРОННО", color = NocturneColors.Purple, fontSize = 12.sp, letterSpacing = 2.sp, fontWeight = androidx.compose.ui.text.font.FontWeight.Bold)
                 androidx.compose.foundation.layout.Spacer(Modifier.height(18.dp))
                 Text(track?.title.orEmpty(), color = NocturneColors.MainText, fontSize = 20.sp, fontWeight = androidx.compose.ui.text.font.FontWeight.SemiBold, textAlign = TextAlign.Center)
-                Text(track?.artist.orEmpty(), color = NocturneColors.SecondaryText, fontSize = 13.sp, textAlign = TextAlign.Center)
+                Text(track?.artist.orEmpty(), color = NocturneColors.SecondaryText, fontSize = 14.sp, textAlign = TextAlign.Center)
                 androidx.compose.foundation.layout.Spacer(Modifier.height(24.dp))
             }
         }
@@ -224,7 +224,7 @@ internal fun SyncedLyricsView(
     ) {
         @Composable
         fun action(label: String, onClick: () -> Unit) =
-            Text(label, color = NocturneColors.Purple, fontSize = 13.sp, modifier = Modifier.clickable(onClick = onClick).padding(12.dp))
+            Text(label, color = NocturneColors.Purple, fontSize = 14.sp, modifier = Modifier.clickable(onClick = onClick).padding(12.dp))
         action("−0,25 с") { shift(offset - 250L) }
         action("Сдвиг: " + String.format("%+.2f с", offset / 1000f)) { shift(0L) }
         action("+0,25 с") { shift(offset + 250L) }

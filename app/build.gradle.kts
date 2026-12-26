@@ -22,8 +22,8 @@ android {
         applicationId = "com.shadow.nocturne"
         minSdk = 31
         targetSdk = 37
-        versionCode = 80
-        versionName = "1.80"
+        versionCode = 81
+        versionName = "1.81"
     }
 
     // Без keystore.properties (например, у того, кто скачал репозиторий) подпись остаётся отладочной.
@@ -99,5 +99,6 @@ dependencies {
     implementation(libs.androidx.glance.appwidget)
     implementation(libs.androidx.work.runtime.ktx)
     implementation(libs.androidx.profileinstaller)
+    implementation(libs.taglib)
     baselineProfile(project(":baselineprofile"))
 }

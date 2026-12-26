@@ -120,7 +120,7 @@ internal fun RecentCustomDialog(
         title = { Text("Свой период", color = MainText) },
         text = {
             Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
-                Text("Показать треки, добавленные за последние:", color = SecondaryText, fontSize = 13.sp)
+                Text("Показать треки, добавленные за последние:", color = SecondaryText, fontSize = 14.sp)
 
                 OutlinedTextField(
                     value = valueText,

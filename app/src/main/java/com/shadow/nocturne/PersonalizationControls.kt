@@ -41,7 +41,7 @@ internal fun CaptionedChoice(caption: String, options: List<String>, selectedInd
     Column(
         modifier = Modifier
             .fillMaxWidth()
-            .clip(cardShape(12))
+            .clip(cardShape(14))
             .background(NocturneColors.PanelRaised)
             .padding(horizontal = 12.dp, vertical = 8.dp),
         verticalArrangement = Arrangement.spacedBy(6.dp)
@@ -49,7 +49,7 @@ internal fun CaptionedChoice(caption: String, options: List<String>, selectedInd
         Text(
             text = caption.lowercase().replaceFirstChar { it.uppercase() },
             color = NocturneColors.MainText,
-            fontSize = 13.sp,
+            fontSize = 14.sp,
             fontWeight = FontWeight.Medium
         )
         MiniSegments(options = options, selectedIndex = selectedIndex, onSelect = onSelect)
@@ -61,7 +61,7 @@ internal fun MarketToggleRow(title: String, subtitle: String, checked: Boolean, 
     Row(
         modifier = Modifier
             .fillMaxWidth()
-            .clip(cardShape(12))
+            .clip(cardShape(14))
             .background(NocturneColors.PanelRaised)
             .clickable { onChange(!checked) }
             .padding(start = 12.dp, end = 8.dp, top = 6.dp, bottom = 6.dp),
@@ -71,7 +71,7 @@ internal fun MarketToggleRow(title: String, subtitle: String, checked: Boolean, 
             Text(title, color = NocturneColors.MainText, fontSize = 14.sp, fontWeight = FontWeight.Medium)
 
             if (subtitle.isNotBlank()) {
-                Text(subtitle, color = NocturneColors.SecondaryText, fontSize = 11.sp, lineHeight = 14.sp)
+                Text(subtitle, color = NocturneColors.SecondaryText, fontSize = 12.sp, lineHeight = 16.sp)
             }
         }
 
@@ -99,7 +99,7 @@ internal fun TimeStepper(label: String, minutes: Int, onChange: (Int) -> Unit) {
                 Text(
                     text = DayPhase.label(minutes),
                     color = NocturneColors.Purple,
-                    fontSize = 15.sp,
+                    fontSize = 16.sp,
                     fontWeight = FontWeight.SemiBold,
                     modifier = Modifier.width(64.dp),
                     textAlign = androidx.compose.ui.text.style.TextAlign.Center
@@ -127,7 +127,7 @@ internal fun ChipChoice(caption: String, options: List<String>, selectedIndex: I
     Column(
         modifier = Modifier
             .fillMaxWidth()
-            .clip(cardShape(12))
+            .clip(cardShape(14))
             .background(NocturneColors.PanelRaised)
             .padding(horizontal = 12.dp, vertical = 8.dp),
         verticalArrangement = Arrangement.spacedBy(6.dp)
@@ -135,7 +135,7 @@ internal fun ChipChoice(caption: String, options: List<String>, selectedIndex: I
         Text(
             text = caption,
             color = NocturneColors.MainText,
-            fontSize = 13.sp,
+            fontSize = 14.sp,
             fontWeight = FontWeight.Medium
         )
 
@@ -149,7 +149,7 @@ internal fun ChipChoice(caption: String, options: List<String>, selectedIndex: I
                 Text(
                     text = title,
                     color = if (selected) NocturneColors.Purple else NocturneColors.MainText,
-                    fontSize = 13.sp,
+                    fontSize = 14.sp,
                     fontWeight = FontWeight.Medium,
                     maxLines = 1,
                     modifier = Modifier

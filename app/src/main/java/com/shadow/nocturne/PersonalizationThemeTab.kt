@@ -75,7 +75,7 @@ internal fun ThemesCategory() {
         Column(
             modifier = Modifier
                 .fillMaxWidth()
-                .clip(cardShape(12))
+                .clip(cardShape(14))
                 .background(NocturneColors.PanelRaised)
                 .padding(horizontal = 12.dp, vertical = 8.dp),
             verticalArrangement = Arrangement.spacedBy(4.dp)
@@ -86,7 +86,7 @@ internal fun ThemesCategory() {
             Text(
                 text = "Сейчас ${if (NocturneThemeState.darkNow) "ночь: тёмная" else "день: светлая"} тема по часам телефона.",
                 color = NocturneColors.SecondaryText,
-                fontSize = 11.sp
+                fontSize = 12.sp
             )
         }
     }
@@ -96,8 +96,8 @@ internal fun ThemesCategory() {
             text = "Нажми на тёмную и на светлую тему: вместе они образуют пару. Сейчас: " +
                 "${NocturneThemeState.systemDarkTheme.title} / ${NocturneThemeState.systemLightTheme.title}.",
             color = NocturneColors.SecondaryText,
-            fontSize = 11.sp,
-            lineHeight = 14.sp,
+            fontSize = 12.sp,
+            lineHeight = 16.sp,
             modifier = Modifier.padding(horizontal = 4.dp)
         )
     }
@@ -159,7 +159,7 @@ internal fun ThemesCategory() {
 /** Плитка темы для сетки в четыре столбца: миниатюра и название. */
 @Composable
 private fun ThemeTile(theme: AppTheme, selected: Boolean, modifier: Modifier = Modifier, onClick: () -> Unit) {
-    val shape = cardShape(12)
+    val shape = cardShape(14)
 
     Column(
         modifier = modifier
@@ -196,7 +196,7 @@ private fun ThemeTile(theme: AppTheme, selected: Boolean, modifier: Modifier = M
         Text(
             text = theme.title,
             color = NocturneColors.MainText,
-            fontSize = 11.sp,
+            fontSize = 12.sp,
             fontWeight = if (selected) FontWeight.SemiBold else FontWeight.Medium,
             maxLines = 1,
             overflow = TextOverflow.Ellipsis,
@@ -220,7 +220,7 @@ private fun CustomAccentPicker() {
         NocturneThemeState.setCustomAccent(context, android.graphics.Color.HSVToColor(floatArrayOf(hue, saturation, value)))
     }
 
-    val shape = cardShape(12)
+    val shape = cardShape(14)
 
     Column(
         modifier = Modifier
@@ -277,8 +277,8 @@ internal fun AccentsCategory() {
         Text(
             text = "Включены цвета из обложки (Плеер → Обложка и мини-плеер): они важнее выбранного здесь акцента, пока играет трек с цветной обложкой.",
             color = NocturneColors.SecondaryText,
-            fontSize = 11.sp,
-            lineHeight = 14.sp,
+            fontSize = 12.sp,
+            lineHeight = 16.sp,
             modifier = Modifier.padding(horizontal = 4.dp)
         )
     }
@@ -290,7 +290,7 @@ internal fun AccentsCategory() {
     Column(
         modifier = Modifier
             .fillMaxWidth()
-            .clip(cardShape(12))
+            .clip(cardShape(14))
             .background(NocturneColors.PanelRaised)
             .padding(horizontal = 8.dp, vertical = 8.dp),
         verticalArrangement = Arrangement.spacedBy(8.dp)
@@ -362,7 +362,7 @@ internal fun ShapesCategory() {
     Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
         CornerStyle.entries.forEach { style ->
             val selected = UiExtras.cornerStyle == style
-            val tileShape = cardShape(12)
+            val tileShape = cardShape(14)
 
             Column(
                 modifier = Modifier
@@ -412,8 +412,8 @@ internal fun ShapesCategory() {
     Text(
         text = "Меняет карточки, плитки, панели, меню и обложки. Кнопки-таблетки и переключатели остаются овальными.",
         color = NocturneColors.SecondaryText,
-        fontSize = 11.sp,
-        lineHeight = 14.sp,
+        fontSize = 12.sp,
+        lineHeight = 16.sp,
         modifier = Modifier.padding(horizontal = 4.dp)
     )
 }
@@ -465,7 +465,7 @@ internal fun TextColorSection() {
                 .clickable { NocturneThemeState.setTextColor(context, null) },
             contentAlignment = Alignment.Center
         ) {
-            Text("Aa", color = NocturneThemeState.theme.palette.mainText, fontSize = 13.sp, fontWeight = FontWeight.Bold)
+            Text("Aa", color = NocturneThemeState.theme.palette.mainText, fontSize = 14.sp, fontWeight = FontWeight.Bold)
         }
 
         TextColorPresets.forEach { (_, argb) ->
@@ -489,7 +489,7 @@ internal fun TextColorSection() {
     Row(
         modifier = Modifier
             .fillMaxWidth()
-            .clip(cardShape(12))
+            .clip(cardShape(14))
             .background(NocturneColors.PanelRaised)
             .clickable { custom = !custom }
             .padding(horizontal = 12.dp, vertical = 10.dp),
@@ -500,7 +500,7 @@ internal fun TextColorSection() {
             Text(
                 text = if (current == null) "Сейчас: цвет выбранной темы" else "Включён свой цвет",
                 color = NocturneColors.SecondaryText,
-                fontSize = 11.sp
+                fontSize = 12.sp
             )
         }
 
@@ -511,7 +511,7 @@ internal fun TextColorSection() {
         Column(
             modifier = Modifier
                 .fillMaxWidth()
-                .clip(cardShape(12))
+                .clip(cardShape(14))
                 .background(NocturneColors.PanelRaised)
                 .padding(horizontal = 12.dp, vertical = 8.dp)
         ) {
@@ -529,8 +529,8 @@ internal fun TextColorSection() {
         Text(
             text = "Низкий контраст с фоном: текст будет плохо читаться. Выбери светлее на тёмной теме или темнее на светлой.",
             color = NocturneColors.Danger,
-            fontSize = 11.sp,
-            lineHeight = 14.sp
+            fontSize = 12.sp,
+            lineHeight = 16.sp
         )
     }
 }

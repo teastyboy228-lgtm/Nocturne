@@ -65,7 +65,7 @@ internal fun AlphabetRail(
         Text(
             language,
             color = Purple,
-            fontSize = 11.sp,
+            fontSize = 12.sp,
             fontWeight = FontWeight.Bold,
             modifier = Modifier
                 .clickable { Haptics.tick(); onLanguageChange(if (language == "RU") "EN" else "RU") }
@@ -78,8 +78,8 @@ internal fun AlphabetRail(
             Text(
                 letter.toString(),
                 color = if (enabled) MainText else SecondaryText.copy(alpha = 0.25f),
-                fontSize = 11.sp,
-                lineHeight = 14.sp,
+                fontSize = 12.sp,
+                lineHeight = 16.sp,
                 fontWeight = if (enabled) FontWeight.Medium else FontWeight.Normal,
                 textAlign = TextAlign.Center,
                 modifier = Modifier
@@ -102,7 +102,8 @@ internal fun BoxScope.ListFabs(listState: LazyListState, currentIndex: Int?) {
     }
 
     Column(
-        modifier = Modifier.align(Alignment.BottomCenter).padding(bottom = 14.dp),
+        // Слева кнопки закрывают только обложки: названия, «сердце» и меню остаются доступны.
+        modifier = Modifier.align(Alignment.BottomStart).padding(start = 8.dp, bottom = 14.dp),
         verticalArrangement = Arrangement.spacedBy(10.dp)
     ) {
         if (showLocate && currentIndex != null) {

@@ -310,7 +310,7 @@ private fun MiniPlayerPreview() {
 
                 Column(modifier = Modifier.weight(1f)) {
                     Text("Тихо льётся ночь", color = NocturneColors.MainText, fontSize = 14.sp, fontWeight = FontWeight.SemiBold, maxLines = 1)
-                    Text("Лунный сад", color = NocturneColors.SecondaryText, fontSize = 11.sp, maxLines = 1)
+                    Text("Лунный сад", color = NocturneColors.SecondaryText, fontSize = 12.sp, maxLines = 1)
                 }
             } else {
                 Text(
@@ -318,7 +318,7 @@ private fun MiniPlayerPreview() {
                         withStyle(SpanStyle(color = NocturneColors.MainText, fontWeight = FontWeight.SemiBold)) { append("Тихо льётся ночь") }
                         withStyle(SpanStyle(color = NocturneColors.SecondaryText)) { append("  ·  Лунный сад") }
                     },
-                    fontSize = 13.sp,
+                    fontSize = 14.sp,
                     maxLines = 1,
                     modifier = Modifier.weight(1f)
                 )
@@ -396,7 +396,7 @@ private fun QueuePreview() {
     Column(
         modifier = Modifier
             .fillMaxWidth()
-            .clip(cardShape(16))
+            .clip(cardShape(18))
             .background(NocturneColors.PanelRaised)
     ) {
         samples.forEachIndexed { index, (title, artist) ->
@@ -423,7 +423,7 @@ private fun QueuePreview() {
                             Text(
                                 text = "${index + 1}",
                                 color = if (current) NocturneColors.Purple else NocturneColors.SecondaryText,
-                                fontSize = 11.sp,
+                                fontSize = 12.sp,
                                 fontWeight = FontWeight.SemiBold
                             )
                         }
@@ -442,7 +442,7 @@ private fun QueuePreview() {
                     Box(
                         modifier = Modifier
                             .size(metrics.cover)
-                            .clip(cardShape(8))
+                            .clip(cardShape(10))
                             .background(androidx.compose.ui.graphics.Brush.linearGradient(listOf(NocturneColors.Purple, NocturneColors.Accent2)))
                     )
 
@@ -527,7 +527,7 @@ internal fun LyricsCategory() {
     Text(
         text = "«По ширине» подбирает размер каждого куплета так, чтобы самая длинная строка заняла всю ширину.",
         color = NocturneColors.SecondaryText,
-        fontSize = 11.sp
+        fontSize = 12.sp
     )
 
     val spacings = listOf(1.35f, 1.6f, 1.9f)

@@ -465,7 +465,7 @@ internal fun QueuePage(
                     Text(
                         text = "Очередь",
                         color = MainText,
-                        fontSize = 18.sp,
+                        fontSize = 20.sp,
                         fontWeight = FontWeight.Bold
                     )
                     Text(
@@ -482,9 +482,9 @@ internal fun QueuePage(
             Box {
                 Row(
                     modifier = Modifier
-                        .clip(cardShape(12))
+                        .clip(cardShape(14))
                         .background(if (shuffleEnabled) Purple.copy(alpha = 0.16f) else NocturneColors.panel(OpacityElement.Queue))
-                        .border(1.dp, if (shuffleEnabled) Purple.copy(alpha = 0.45f) else NocturneColors.overlay(0.06f), cardShape(12))
+                        .border(1.dp, if (shuffleEnabled) Purple.copy(alpha = 0.45f) else NocturneColors.overlay(0.06f), cardShape(14))
                         .clickable { showPlaybackOptions = true }
                         .padding(horizontal = 10.dp, vertical = if (queueDensity == NocturneThemeState.QUEUE_ROOMY) 8.dp else 6.dp),
                     verticalAlignment = Alignment.CenterVertically,
@@ -508,41 +508,41 @@ internal fun QueuePage(
                     onDismissRequest = { showPlaybackOptions = false }
                 ) {
                     DropdownMenuItem(
-                        text = { Text("ПОРЯДОК ИГРЫ", color = Purple, fontSize = 11.sp, fontWeight = FontWeight.Bold, letterSpacing = 1.sp) },
+                        text = { Text("ПОРЯДОК ИГРЫ", color = Purple, fontSize = 12.sp, fontWeight = FontWeight.Bold, letterSpacing = 1.sp) },
                         onClick = {},
                         enabled = false
                     )
                     DropdownMenuItem(
                         leadingIcon = { Icon(Icons.Default.FormatListNumbered, contentDescription = null, tint = if (!shuffleEnabled) Purple else MainText) },
-                        text = { Text("Воспроизведение в исходном порядке", color = if (!shuffleEnabled) Purple else MainText, fontSize = 13.sp) },
+                        text = { Text("Воспроизведение в исходном порядке", color = if (!shuffleEnabled) Purple else MainText, fontSize = 14.sp) },
                         onClick = { onSetShuffle(false); showPlaybackOptions = false }
                     )
                     DropdownMenuItem(
                         leadingIcon = { Icon(Icons.Default.Shuffle, contentDescription = null, tint = if (shuffleEnabled) Purple else MainText) },
-                        text = { Text("Shuffle — новый порядок", color = if (shuffleEnabled) Purple else MainText, fontSize = 13.sp) },
+                        text = { Text("Shuffle — новый порядок", color = if (shuffleEnabled) Purple else MainText, fontSize = 14.sp) },
                         onClick = { onSetShuffle(true); showPlaybackOptions = false },
                         enabled = tracks.isNotEmpty()
                     )
                     HorizontalDivider(color = NocturneColors.overlay(0.08f), thickness = 0.5.dp)
                     DropdownMenuItem(
-                        text = { Text("ПОВТОР И ОСТАНОВКА", color = Purple, fontSize = 11.sp, fontWeight = FontWeight.Bold, letterSpacing = 1.sp) },
+                        text = { Text("ПОВТОР И ОСТАНОВКА", color = Purple, fontSize = 12.sp, fontWeight = FontWeight.Bold, letterSpacing = 1.sp) },
                         onClick = {},
                         enabled = false
                     )
                     DropdownMenuItem(
-                        text = { Text("${if (repeatMode == 0) "●" else "○"}  Остановить после текущей песни", color = if (repeatMode == 0) Purple else MainText, fontSize = 13.sp) },
+                        text = { Text("${if (repeatMode == 0) "●" else "○"}  Остановить после текущей песни", color = if (repeatMode == 0) Purple else MainText, fontSize = 14.sp) },
                         onClick = { onRepeatModeChange(0); showPlaybackOptions = false }
                     )
                     DropdownMenuItem(
-                        text = { Text("${if (repeatMode == 1) "●" else "○"}  Повторять текущую песню", color = if (repeatMode == 1) Purple else MainText, fontSize = 13.sp) },
+                        text = { Text("${if (repeatMode == 1) "●" else "○"}  Повторять текущую песню", color = if (repeatMode == 1) Purple else MainText, fontSize = 14.sp) },
                         onClick = { onRepeatModeChange(1); showPlaybackOptions = false }
                     )
                     DropdownMenuItem(
-                        text = { Text("${if (repeatMode == 2) "●" else "○"}  Играть очередь до конца", color = if (repeatMode == 2) Purple else MainText, fontSize = 13.sp) },
+                        text = { Text("${if (repeatMode == 2) "●" else "○"}  Играть очередь до конца", color = if (repeatMode == 2) Purple else MainText, fontSize = 14.sp) },
                         onClick = { onRepeatModeChange(2); showPlaybackOptions = false }
                     )
                     DropdownMenuItem(
-                        text = { Text("${if (repeatMode == 3) "●" else "○"}  Повторять всю очередь", color = if (repeatMode == 3) Purple else MainText, fontSize = 13.sp) },
+                        text = { Text("${if (repeatMode == 3) "●" else "○"}  Повторять всю очередь", color = if (repeatMode == 3) Purple else MainText, fontSize = 14.sp) },
                         onClick = { onRepeatModeChange(3); showPlaybackOptions = false }
                     )
                 }
@@ -649,7 +649,7 @@ internal fun QueuePage(
                         Text(
                             text = "К текущему",
                             color = Background,
-                            fontSize = 13.sp,
+                            fontSize = 14.sp,
                             fontWeight = FontWeight.SemiBold
                         )
                     }
@@ -683,21 +683,21 @@ internal fun QueuePage(
                     )
                 }
                 .zIndex(2f)
-                .background(NocturneColors.PurpleSurface, cardShape(12))
-                .border(1.dp, Purple.copy(alpha = 0.5f), cardShape(12))
+                .background(NocturneColors.PurpleSurface, cardShape(14))
+                .border(1.dp, Purple.copy(alpha = 0.5f), cardShape(14))
                 .padding(horizontal = 14.dp, vertical = 10.dp),
             verticalAlignment = Alignment.CenterVertically
         ) {
             AlbumCover(
                 track = overlayTrack,
-                modifier = Modifier.size(44.dp).clip(cardShape(9))
+                modifier = Modifier.size(44.dp).clip(cardShape(10))
             )
             Spacer(Modifier.width(12.dp))
             Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.Center) {
                 Text(
                     text = overlayTrack.title.ifBlank { "Без названия" },
                     color = Purple,
-                    fontSize = 13.sp,
+                    fontSize = 14.sp,
                     fontWeight = FontWeight.SemiBold,
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis
@@ -706,7 +706,7 @@ internal fun QueuePage(
                 Text(
                     text = listOf(formatDuration(overlayTrack.duration), overlayTrack.artist.ifBlank { "Неизвестный исполнитель" }).joinToString(" · "),
                     color = SecondaryText,
-                    fontSize = 11.sp,
+                    fontSize = 12.sp,
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis
                 )
@@ -791,7 +791,7 @@ private fun QueueRow(
                     Text(
                         text = "${number + 1}",
                         color = if (isCurrent) colors.accent else colors.secondary,
-                        fontSize = 11.sp,
+                        fontSize = 12.sp,
                         fontWeight = FontWeight.SemiBold,
                         maxLines = 1
                     )

@@ -41,7 +41,7 @@ internal class QuickAccessItem(
 /** Компактный сгруппированный список быстрых разделов вместо крупных карточек. */
 @Composable
 internal fun QuickAccessGroup(items: List<QuickAccessItem>) {
-    val shape = cardShape(16)
+    val shape = cardShape(18)
 
     Column(
         modifier = Modifier
@@ -60,7 +60,7 @@ internal fun QuickAccessGroup(items: List<QuickAccessItem>) {
                 Box(
                     modifier = Modifier
                         .size(38.dp)
-                        .clip(cardShape(12))
+                        .clip(cardShape(14))
                         .background(softAccentBrush()),
                     contentAlignment = Alignment.Center
                 ) {
@@ -87,7 +87,7 @@ internal fun QuickAccessGroup(items: List<QuickAccessItem>) {
                         Text(
                             text = item.subtitle,
                             color = NocturneColors.SecondaryText,
-                            fontSize = 11.sp,
+                            fontSize = 12.sp,
                             maxLines = 1,
                             overflow = TextOverflow.Ellipsis
                         )
@@ -122,7 +122,7 @@ internal fun HomeTabRow(tabs: List<String>, selected: String, onSelect: (String)
 
             Column(
                 modifier = Modifier
-                    .clip(cardShape(8))
+                    .clip(cardShape(10))
                     .clickable { onSelect(tab) },
                 horizontalAlignment = Alignment.CenterHorizontally
             ) {

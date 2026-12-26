@@ -168,14 +168,14 @@ internal fun DataActionRow(title: String, subtitle: String, onClick: () -> Unit)
     Row(
         modifier = Modifier
             .fillMaxWidth()
-            .clip(cardShape(12))
+            .clip(cardShape(14))
             .clickable(onClick = onClick)
             .padding(vertical = 4.dp),
         verticalAlignment = Alignment.CenterVertically
     ) {
         Column(modifier = Modifier.weight(1f)) {
             Text(title, color = NocturneColors.MainText, fontSize = 14.sp, fontWeight = FontWeight.Medium)
-            Text(subtitle, color = NocturneColors.SecondaryText, fontSize = 11.sp)
+            Text(subtitle, color = NocturneColors.SecondaryText, fontSize = 12.sp)
         }
 
         Icon(Icons.Default.ChevronRight, contentDescription = null, tint = NocturneColors.SecondaryText)

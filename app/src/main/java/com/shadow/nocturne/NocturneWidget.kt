@@ -1,6 +1,20 @@
 package com.shadow.nocturne
 
 import android.content.ComponentName
+import kotlinx.coroutines.flow.update
+import kotlinx.coroutines.flow.MutableStateFlow
+import androidx.media3.common.Player
+import androidx.glance.layout.fillMaxWidth
+import androidx.glance.layout.ContentScale
+import androidx.glance.layout.Box
+import androidx.glance.appwidget.SizeMode
+import androidx.glance.LocalSize
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.Composable
+import java.io.File
+import android.graphics.BitmapFactory
 import android.content.Context
 import android.content.Intent
 import android.graphics.Bitmap
@@ -35,6 +49,7 @@ import androidx.glance.layout.Column
 import androidx.glance.layout.Row
 import androidx.glance.layout.Spacer
 import androidx.glance.layout.fillMaxSize
+import androidx.glance.layout.fillMaxHeight
 import androidx.glance.layout.padding
 import androidx.glance.layout.size
 import androidx.glance.layout.width
@@ -94,9 +109,44 @@ internal object WidgetUpdater {
             }
 
             WidgetData.save(app, WidgetData(title, artist, playing))
-            runCatching { NocturneWidget().updateAll(app) }
+            if (uri != null) runCatching { WidgetCover.update(app, uri) }
+            refreshWidget(app)
         }
     }
+}
+
+/**
+ * Пока сессия Glance жива, `updateAll` только перерисовывает содержимое и не вызывает `provideGlance` заново,
+ * поэтому данные читаются внутри композиции и перечитываются по этому счётчику.
+ */
+private val widgetRevision = MutableStateFlow(0)
+
+internal suspend fun refreshWidget(context: Context) {
+    widgetRevision.update { it + 1 }
+    runCatching { NocturneWidget().updateAll(context.applicationContext) }
+}
+
+/** Уменьшенная обложка текущего трека в файле: виджет читает её, даже если процесс перезапущен. */
+internal object WidgetCover {
+    private const val PREFS = "nocturne_widget"
+
+    private fun file(context: Context) = File(context.filesDir, "widget_cover.png")
+
+    fun update(context: Context, uri: Uri) {
+        val prefs = context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
+
+        if (prefs.getString("cover_uri_hd", null) == uri.toString()) return
+
+        val read = readEmbeddedCover(context, uri, 384)
+        val bitmap = read.bitmap
+
+        if (bitmap == null) file(context).delete()
+        else file(context).outputStream().use { bitmap.compress(Bitmap.CompressFormat.PNG, 100, it) }
+
+        prefs.edit().putString("cover_uri_hd", uri.toString().takeIf { read.ok }).apply()
+    }
+
+    fun read(context: Context): Bitmap? = file(context).takeIf { it.exists() }?.let { BitmapFactory.decodeFile(it.path) }
 }
 
 /** Цвета виджета: фон, текст, второстепенный текст, акцент, цвет значка на акценте и радиус углов. */
@@ -192,60 +242,143 @@ internal object WidgetStyleStore {
 
 private val CommandKey = ActionParameters.Key<String>("nocturne_command")
 
-/** Виджет рабочего стола: название, исполнитель и кнопки «назад», «пауза/пуск», «вперёд». Нажатие на текст открывает приложение. */
+/**
+ * Виджет рабочего стола: обложка, название, исполнитель и кнопки. В одну строку всё стоит в ряд,
+ * при высоте от двух ячеек кнопки переезжают вниз. Нажатие на обложку или текст открывает приложение.
+ */
 internal class NocturneWidget : GlanceAppWidget() {
+    override val sizeMode = SizeMode.Exact
+
     override suspend fun provideGlance(context: Context, id: GlanceId) {
-        val data = WidgetData.read(context)
-        val colors = WidgetStyleStore.resolve(context)
-
         provideContent {
-            val title = data.title.ifBlank { "Nocturne" }
-            val artist = data.artist.ifBlank { "Нажми, чтобы открыть" }
+            val revision by widgetRevision.collectAsState()
+            val data = remember(revision) { WidgetData.read(context) }
+            val colors = remember(revision) { WidgetStyleStore.resolve(context) }
+            val cover = remember(revision) { WidgetCover.read(context) }
+            val size = LocalSize.current
+            val tall = size.height >= 110.dp
+            val wide = tall && size.width >= 280.dp && size.height < 220.dp
+            val open = actionStartActivity(Intent(context, MainActivity::class.java))
 
-            Row(
-                modifier = GlanceModifier
-                    .fillMaxSize()
-                    .background(ColorProvider(Color(colors.bg)))
-                    .cornerRadius(colors.radiusDp.dp)
-                    .padding(horizontal = 14.dp, vertical = 8.dp),
-                verticalAlignment = Alignment.CenterVertically
-            ) {
-                Column(
-                    modifier = GlanceModifier.defaultWeight().clickable(actionStartActivity(Intent(context, MainActivity::class.java))),
-                    verticalAlignment = Alignment.CenterVertically
-                ) {
-                    Text(
-                        text = title,
-                        maxLines = 1,
-                        style = TextStyle(color = ColorProvider(Color(colors.text)), fontSize = 15.sp, fontWeight = FontWeight.Bold)
-                    )
-                    Text(
-                        text = artist,
-                        maxLines = 1,
-                        style = TextStyle(color = ColorProvider(Color(colors.sub)), fontSize = 12.sp)
-                    )
+            val surface = GlanceModifier
+                .fillMaxSize()
+                .background(ColorProvider(Color(colors.bg)))
+                .cornerRadius(colors.radiusDp.dp)
+                .padding(12.dp)
+            // Полупрозрачная подложка боковых кнопок из цвета текста: видна в любой теме.
+            val soft = Color(colors.text).copy(alpha = 0.10f)
+
+            if (wide) {
+                // Крупная обложка слева во всю высоту, справа название и кнопки с равными промежутками.
+                val side = minOf((size.height - 24.dp).value.toInt(), (size.width - 194.dp).value.toInt(), 140)
+
+                Row(modifier = surface, verticalAlignment = Alignment.CenterVertically) {
+                    Box(modifier = GlanceModifier.clickable(open)) { Cover(cover, colors, side) }
+                    Spacer(GlanceModifier.width(14.dp))
+                    Column(modifier = GlanceModifier.defaultWeight().fillMaxHeight()) {
+                        TrackText(data, colors, GlanceModifier.fillMaxWidth().defaultWeight().clickable(open), 17, 2)
+                        Row(modifier = GlanceModifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+                            Spacer(GlanceModifier.defaultWeight())
+                            TransportButton(R.drawable.ic_widget_prev, "Назад", "prev", soft, Color(colors.text), 44)
+                            Spacer(GlanceModifier.defaultWeight())
+                            TransportButton(
+                                if (data.playing) R.drawable.ic_widget_pause else R.drawable.ic_widget_play,
+                                "Пауза или пуск", "toggle", Color(colors.accent), Color(colors.onAccent), 52
+                            )
+                            Spacer(GlanceModifier.defaultWeight())
+                            TransportButton(R.drawable.ic_widget_next, "Вперёд", "next", soft, Color(colors.text), 44)
+                            Spacer(GlanceModifier.defaultWeight())
+                        }
+                    }
                 }
-
-                Spacer(GlanceModifier.width(6.dp))
-                TransportButton(R.drawable.ic_widget_prev, "Назад", "prev", Color(0x00000000), Color(colors.text))
-                TransportButton(if (data.playing) R.drawable.ic_widget_pause else R.drawable.ic_widget_play, "Пауза или пуск", "toggle", Color(colors.accent), Color(colors.onAccent))
-                TransportButton(R.drawable.ic_widget_next, "Вперёд", "next", Color(0x00000000), Color(colors.text))
+            } else if (tall) {
+                Column(modifier = surface) {
+                    Row(
+                        modifier = GlanceModifier.fillMaxWidth().defaultWeight().clickable(open),
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        Cover(cover, colors, 64)
+                        Spacer(GlanceModifier.width(12.dp))
+                        TrackText(data, colors, GlanceModifier.defaultWeight(), 17, 2)
+                    }
+                    Row(
+                        modifier = GlanceModifier.fillMaxWidth(),
+                        horizontalAlignment = Alignment.CenterHorizontally,
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        Controls(data, colors, 48, 16)
+                    }
+                }
+            } else {
+                Row(modifier = surface, verticalAlignment = Alignment.CenterVertically) {
+                    // В узком виджете обложка уступает место тексту.
+                    if (size.width >= 280.dp) {
+                        Box(modifier = GlanceModifier.clickable(open)) { Cover(cover, colors, 48) }
+                        Spacer(GlanceModifier.width(10.dp))
+                    }
+                    TrackText(data, colors, GlanceModifier.defaultWeight().clickable(open), 14, 1)
+                    Spacer(GlanceModifier.width(4.dp))
+                    Controls(data, colors, 40, 2)
+                }
             }
         }
     }
 }
 
-@androidx.compose.runtime.Composable
-private fun TransportButton(icon: Int, description: String, command: String, background: Color, tint: Color) {
+@Composable
+private fun Cover(bitmap: Bitmap?, colors: WidgetColors, side: Int) {
+    val shape = GlanceModifier.size(side.dp).cornerRadius((colors.radiusDp / 2).dp)
+
+    if (bitmap != null) {
+        Image(provider = ImageProvider(bitmap), contentDescription = null, contentScale = ContentScale.Crop, modifier = shape)
+    } else {
+        Box(modifier = shape.background(ColorProvider(Color(colors.accent))), contentAlignment = Alignment.Center) {
+            Text("♪", style = TextStyle(color = ColorProvider(Color(colors.onAccent)), fontSize = (side / 2).sp))
+        }
+    }
+}
+
+@Composable
+private fun TrackText(data: WidgetData, colors: WidgetColors, modifier: GlanceModifier, titleSize: Int, titleLines: Int) {
+    Column(modifier = modifier, verticalAlignment = Alignment.CenterVertically) {
+        Text(
+            text = data.title.ifBlank { "Nocturne" },
+            maxLines = titleLines,
+            style = TextStyle(color = ColorProvider(Color(colors.text)), fontSize = titleSize.sp, fontWeight = FontWeight.Bold)
+        )
+        Text(
+            text = data.artist.ifBlank { "Нажми, чтобы открыть" },
+            maxLines = 1,
+            style = TextStyle(color = ColorProvider(Color(colors.sub)), fontSize = 12.sp)
+        )
+    }
+}
+
+@Composable
+private fun Controls(data: WidgetData, colors: WidgetColors, side: Int, gap: Int) {
+    val clear = Color(colors.text).copy(alpha = 0.10f)
+
+    TransportButton(R.drawable.ic_widget_prev, "Назад", "prev", clear, Color(colors.text), side)
+    Spacer(GlanceModifier.width(gap.dp))
+    TransportButton(
+        if (data.playing) R.drawable.ic_widget_pause else R.drawable.ic_widget_play,
+        "Пауза или пуск", "toggle", Color(colors.accent), Color(colors.onAccent), side
+    )
+    Spacer(GlanceModifier.width(gap.dp))
+    TransportButton(R.drawable.ic_widget_next, "Вперёд", "next", clear, Color(colors.text), side)
+}
+
+@Composable
+private fun TransportButton(icon: Int, description: String, command: String, background: Color, tint: Color, side: Int) {
     Image(
         provider = ImageProvider(icon),
         contentDescription = description,
         colorFilter = ColorFilter.tint(ColorProvider(tint)),
         modifier = GlanceModifier
-            .size(44.dp)
+            .size(side.dp)
             .background(ColorProvider(background))
-            .cornerRadius(22.dp)
-            .padding(10.dp)
+            .cornerRadius((side / 2).dp)
+            .padding((side / 4).dp)
             .clickable(actionRunCallback<TransportAction>(actionParametersOf(CommandKey to command)))
     )
 }
@@ -260,17 +393,21 @@ internal class TransportAction : ActionCallback {
         val command = parameters[CommandKey] ?: return
 
         withContext(Dispatchers.Main) {
-            val controller = connect(context)
+            // Контекст получателя широковещания не может подключаться к сервисам: нужен контекст приложения.
+            val controller = connect(context.applicationContext)
 
             try {
                 when (command) {
-                    "toggle" -> if (controller.isPlaying) controller.pause() else controller.play()
+                    "toggle" -> if (controller.isPlaying) controller.pause() else {
+                        if (controller.playbackState == Player.STATE_IDLE) controller.prepare()
+                        controller.play()
+                    }
                     "next" -> controller.seekToNextMediaItem()
                     "prev" -> controller.seekToPreviousMediaItem()
                 }
 
                 // Команда уходит в сервис асинхронно: немедленное отключение могло бы её потерять.
-                delay(500L)
+                delay(1500L)
             } finally {
                 controller.release()
             }

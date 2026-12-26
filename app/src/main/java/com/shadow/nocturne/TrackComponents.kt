@@ -95,7 +95,7 @@ internal fun LibraryTrackRow(
         modifier = Modifier
             .fillMaxWidth()
             .uiTag(UiTags.TrackRow)
-            .clip(cardShape(16))
+            .clip(cardShape(18))
             .background(if (selected) NocturneColors.PurpleSoft else Color.Transparent)
             .combinedClickable(
                 onClick = { if (selecting) selection?.toggle(track.id) else onClick() },
@@ -132,7 +132,7 @@ internal fun LibraryTrackRow(
                 LyricsBadge(track.id)
                 Text(
                     subtitle ?: listOf(track.artist, track.album).filter { it.isNotBlank() }.joinToString(" · ").ifBlank { "Неизвестный исполнитель" },
-                    color = SecondaryText, fontSize = 11.sp, maxLines = 1, overflow = TextOverflow.Ellipsis
+                    color = SecondaryText, fontSize = 12.sp, maxLines = 1, overflow = TextOverflow.Ellipsis
                 )
             }
         }
@@ -174,7 +174,7 @@ internal fun TrackRow(
             .fillMaxWidth()
             .background(
                 if (picked || isSelected) NocturneColors.PurpleSoft else Color.Transparent,
-                cardShape(16)
+                cardShape(18)
             )
             .padding(horizontal = 8.dp, vertical = 7.dp),
         verticalAlignment = Alignment.CenterVertically
@@ -228,7 +228,7 @@ internal fun TrackRow(
         Text(
             text = formatDuration(track.duration),
             color = SecondaryText,
-            fontSize = 11.sp
+            fontSize = 12.sp
         )
 
         if (selecting) {
@@ -336,7 +336,7 @@ internal fun AlphabetQuickNav(
         Text(
             language,
             color = Purple,
-            fontSize = 11.sp,
+            fontSize = 12.sp,
             fontWeight = FontWeight.Bold,
             modifier = Modifier
                 .clickable { onLanguageChange(if (language == "RU") "EN" else "RU") }
@@ -347,8 +347,8 @@ internal fun AlphabetQuickNav(
             Text(
                 letter.toString(),
                 color = if (enabled) MainText else SecondaryText.copy(alpha = 0.25f),
-                fontSize = 11.sp,
-                lineHeight = 14.sp,
+                fontSize = 12.sp,
+                lineHeight = 16.sp,
                 fontWeight = if (enabled) FontWeight.Medium else FontWeight.Normal,
                 textAlign = androidx.compose.ui.text.style.TextAlign.Center,
                 modifier = Modifier
@@ -481,7 +481,7 @@ internal fun TrackListScreen(
                                 Text(
                                     text = label,
                                     color = SecondaryText,
-                                    fontSize = 11.sp,
+                                    fontSize = 12.sp,
                                     modifier = Modifier.padding(start = 4.dp)
                                 )
                             }

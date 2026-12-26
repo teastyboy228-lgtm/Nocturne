@@ -86,12 +86,12 @@ internal fun TrackActionsSheet(vm: NocturneViewModel) {
                 modifier = Modifier.fillMaxWidth().padding(horizontal = 20.dp, vertical = 6.dp),
                 verticalAlignment = Alignment.CenterVertically
             ) {
-                AlbumCover(track = track, modifier = Modifier.size(52.dp).clip(cardShape(12)))
+                AlbumCover(track = track, modifier = Modifier.size(52.dp).clip(cardShape(14)))
                 Spacer(Modifier.width(14.dp))
                 Column(modifier = Modifier.weight(1f)) {
                     Text(
                         track.title.ifBlank { "Без названия" },
-                        color = MainText, fontSize = 15.sp, fontWeight = FontWeight.SemiBold,
+                        color = MainText, fontSize = 16.sp, fontWeight = FontWeight.SemiBold,
                         maxLines = 1, overflow = TextOverflow.Ellipsis
                     )
                     Text(
@@ -192,7 +192,7 @@ private fun TrackMenuItem(icon: ImageVector, label: String, danger: Boolean = fa
         horizontalArrangement = Arrangement.spacedBy(18.dp)
     ) {
         Icon(icon, contentDescription = null, tint = tint, modifier = Modifier.size(22.dp))
-        Text(label, color = if (danger) NocturneColors.Danger else MainText, fontSize = 15.sp)
+        Text(label, color = if (danger) NocturneColors.Danger else MainText, fontSize = 16.sp)
     }
 }
 

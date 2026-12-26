@@ -197,7 +197,7 @@ internal fun PlaylistDetailOverlay(vm: NocturneViewModel) {
                                 imageUri = playlistCoverUris[playlist.id],
                                 modifier = Modifier
                                     .size(116.dp)
-                                    .clip(cardShape(22)),
+                                    .clip(cardShape(18)),
                                 placeholderSeed = playlist.id.hashCode() and 0x7fffffff,
                                 tracks = playlistTracksUnsorted
                             )
@@ -208,7 +208,7 @@ internal fun PlaylistDetailOverlay(vm: NocturneViewModel) {
                                 Text(
                                     text = playlist.name,
                                     color = MainText,
-                                    fontSize = 22.sp,
+                                    fontSize = 24.sp,
                                     fontWeight = FontWeight.Bold,
                                     maxLines = 2,
                                     overflow = TextOverflow.Ellipsis
@@ -221,7 +221,7 @@ internal fun PlaylistDetailOverlay(vm: NocturneViewModel) {
                                         "${formatRussianTrackCount(playlistTracks.size)} · ${formatTotalDuration(playlistTracks.sumOf { it.duration })}"
                                     },
                                     color = SecondaryText,
-                                    fontSize = 13.sp
+                                    fontSize = 14.sp
                                 )
                             }
                         }
@@ -267,7 +267,7 @@ internal fun PlaylistDetailOverlay(vm: NocturneViewModel) {
                             }
                             TextButton(onClick = { playlistSortAscending = !playlistSortAscending }) {
                                 Icon(if (playlistSortAscending) Icons.Default.ArrowUpward else Icons.Default.ArrowDownward, contentDescription = null, tint = Purple, modifier = Modifier.size(14.dp))
-                                Text(if (playlistSortAscending) "Возрастание" else "Убывание", color = Purple, fontSize = 11.sp)
+                                Text(if (playlistSortAscending) "Возрастание" else "Убывание", color = Purple, fontSize = 12.sp)
                             }
                         }
 
@@ -293,7 +293,7 @@ internal fun PlaylistDetailOverlay(vm: NocturneViewModel) {
                                             modifier = Modifier
                                                 .fillMaxWidth()
                                                 .padding(vertical = 4.dp)
-                                                .clip(cardShape(15))
+                                                .clip(cardShape(14))
                                                 .background(
                                                     when {
                                                         rowPicked -> NocturneColors.PurpleSoft
@@ -321,7 +321,7 @@ internal fun PlaylistDetailOverlay(vm: NocturneViewModel) {
                                             Text(
                                                 text = "${index + 1}",
                                                 color = if (isCurrentTrack) Purple else SecondaryText,
-                                                fontSize = 11.sp,
+                                                fontSize = 12.sp,
                                                 fontWeight = FontWeight.SemiBold,
                                                 modifier = Modifier.width(26.dp),
                                                 textAlign = androidx.compose.ui.text.style.TextAlign.Center
@@ -329,18 +329,18 @@ internal fun PlaylistDetailOverlay(vm: NocturneViewModel) {
                                             AlbumCover(track = track, modifier = Modifier.size(48.dp).clip(cardShape(10)))
                                             Spacer(Modifier.width(11.dp))
                                             Column(modifier = Modifier.weight(1f)) {
-                                                Text(track.title.ifBlank { "Без названия" }, color = if (isCurrentTrack) Purple else MainText, fontSize = 13.sp, fontWeight = FontWeight.SemiBold, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                                                Text(track.title.ifBlank { "Без названия" }, color = if (isCurrentTrack) Purple else MainText, fontSize = 14.sp, fontWeight = FontWeight.SemiBold, maxLines = 1, overflow = TextOverflow.Ellipsis)
                                                 Spacer(Modifier.height(3.dp))
                                                 Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.fillMaxWidth()) {
-                                                    Text(track.artist.ifBlank { "Неизвестный исполнитель" }, color = SecondaryText, fontSize = 10.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
-                                                    Text("  ·  ", color = Purple, fontSize = 11.sp, fontWeight = FontWeight.Bold)
-                                                    Text(track.album.ifBlank { "Без альбома" }, color = SecondaryText.copy(alpha = 0.85f), fontSize = 10.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                                                    Text(track.artist.ifBlank { "Неизвестный исполнитель" }, color = SecondaryText, fontSize = 12.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                                                    Text("  ·  ", color = Purple, fontSize = 12.sp, fontWeight = FontWeight.Bold)
+                                                    Text(track.album.ifBlank { "Без альбома" }, color = SecondaryText.copy(alpha = 0.85f), fontSize = 12.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
                                                 }
                                             }
                                             Text(
                                                 text = formatDuration(track.duration),
                                                 color = SecondaryText,
-                                                fontSize = 11.sp
+                                                fontSize = 12.sp
                                             )
                                             if (rowSelecting) SelectionMark(rowPicked, Modifier.padding(horizontal = 8.dp)) else IconButton(onClick = {
                                                 openTrackMenu(

@@ -78,7 +78,7 @@ internal fun <T> PlaylistManagementScreen(
                 Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Назад", tint = MainText)
             }
             Spacer(Modifier.width(12.dp))
-            Text("Мои плейлисты", color = MainText, fontSize = 23.sp, fontWeight = FontWeight.Bold, modifier = Modifier.weight(1f))
+            Text("Мои плейлисты", color = MainText, fontSize = 24.sp, fontWeight = FontWeight.Bold, modifier = Modifier.weight(1f))
             IconButton(onClick = { creating = true }, modifier = Modifier.clip(CircleShape).background(NocturneColors.PanelRaised)) {
                 Icon(Icons.Default.Add, contentDescription = "Новый плейлист", tint = Purple)
             }
@@ -88,7 +88,7 @@ internal fun <T> PlaylistManagementScreen(
             Column(modifier = Modifier.fillMaxWidth().weight(1f), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.Center) {
                 Icon(Icons.Default.QueueMusic, contentDescription = null, tint = Purple.copy(alpha = 0.75f), modifier = Modifier.size(52.dp))
                 Spacer(Modifier.height(12.dp))
-                Text("Пока здесь пусто", color = MainText, fontSize = 17.sp, fontWeight = FontWeight.SemiBold)
+                Text("Пока здесь пусто", color = MainText, fontSize = 16.sp, fontWeight = FontWeight.SemiBold)
                 Spacer(Modifier.height(5.dp))
                 Text("Создай плейлист и собери любимые треки", color = SecondaryText, fontSize = 12.sp)
             }
@@ -96,7 +96,7 @@ internal fun <T> PlaylistManagementScreen(
             LazyColumn(modifier = Modifier.weight(1f), contentPadding = PaddingValues(bottom = 22.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
                 itemsIndexed(playlists, key = { _, item -> playlistId(item) }) { _, playlist ->
                     Row(modifier = Modifier.fillMaxWidth().clip(cardShape(14)).background(Panel).clickable { onOpenPlaylist(playlist) }.padding(11.dp), verticalAlignment = Alignment.CenterVertically) {
-                        Box(modifier = Modifier.size(66.dp).clip(cardShape(13))) {
+                        Box(modifier = Modifier.size(66.dp).clip(cardShape(14))) {
                             val tracks = remember(playlist) { playlistTracks(playlist) }
                             PlaylistArtwork(imageUri = playlistArtwork(playlist), modifier = Modifier.fillMaxSize(), placeholderSeed = playlistId(playlist).hashCode() and 0x7fffffff, tracks = tracks)
                         }
@@ -104,7 +104,7 @@ internal fun <T> PlaylistManagementScreen(
                         Column(modifier = Modifier.weight(1f)) {
                             Text(playlistName(playlist), color = MainText, fontSize = 14.sp, fontWeight = FontWeight.SemiBold, maxLines = 1, overflow = TextOverflow.Ellipsis)
                             Spacer(Modifier.height(5.dp))
-                            Text(formatRussianTrackCount(playlistTrackCount(playlist)), color = SecondaryText, fontSize = 11.sp)
+                            Text(formatRussianTrackCount(playlistTrackCount(playlist)), color = SecondaryText, fontSize = 12.sp)
                         }
                         Box {
                             IconButton(onClick = { menuPlaylist = playlist }, modifier = Modifier.size(38.dp)) {
@@ -142,7 +142,7 @@ internal fun <T> PlaylistManagementScreen(
                         value = newPlaylistName,
                         onValueChange = { newPlaylistName = it },
                         singleLine = true,
-                        placeholder = { Text("Название подборки", color = SecondaryText, fontSize = 13.sp) },
+                        placeholder = { Text("Название подборки", color = SecondaryText, fontSize = 14.sp) },
                         colors = appTextFieldColors()
                     )
                     TextButton(onClick = { creating = false; onImportM3u() }) { Text("Импорт из M3U", color = Purple) }

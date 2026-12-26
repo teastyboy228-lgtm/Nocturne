@@ -72,7 +72,7 @@ internal fun AppNavigationBar(vm: NocturneViewModel) {
                         Text(
                             text = label,
                             color = tint,
-                            fontSize = 10.sp,
+                            fontSize = 12.sp,
                             fontWeight = if (selected) FontWeight.SemiBold else FontWeight.Normal,
                             maxLines = 1
                         )

@@ -62,7 +62,7 @@ internal fun LibraryManagerOverlay(vm: NocturneViewModel) {
             "folders" -> FoldersPage(vm)
             "hidden" -> HiddenTracksPage(vm)
             "duplicates" -> DuplicatesPage(vm)
-            "editor" -> EditorPage(vm)
+            "editor" -> TagEditorPage(vm)
             else -> ManagerMain(vm)
         }
     }
@@ -77,7 +77,7 @@ private fun closeManager(vm: NocturneViewModel) {
 private fun ManagerCard(title: String, content: @Composable ColumnScope.() -> Unit) {
     Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
         Text(
-            title.uppercase(), color = SecondaryText, fontSize = 11.sp,
+            title.uppercase(), color = SecondaryText, fontSize = 12.sp,
             fontWeight = FontWeight.Bold, letterSpacing = 1.4.sp
         )
         Column(
@@ -109,10 +109,10 @@ private fun ManagerRow(
         Column(modifier = Modifier.weight(1f)) {
             Text(title, color = MainText, fontSize = 14.sp, fontWeight = FontWeight.Medium)
 
-            if (subtitle != null) Text(subtitle, color = SecondaryText, fontSize = 11.sp)
+            if (subtitle != null) Text(subtitle, color = SecondaryText, fontSize = 12.sp)
         }
 
-        if (value != null) Text(value, color = SecondaryText, fontSize = 13.sp)
+        if (value != null) Text(value, color = SecondaryText, fontSize = 14.sp)
 
         if (arrow) {
             Spacer(Modifier.width(4.dp))
@@ -205,7 +205,7 @@ private fun ManagerMain(vm: NocturneViewModel) {
         ManagerCard("Что показывать") {
             Column(modifier = Modifier.padding(horizontal = 16.dp, vertical = 11.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 Text("Не показывать треки короче", color = MainText, fontSize = 14.sp, fontWeight = FontWeight.Medium)
-                Text("Рингтоны, голосовые заметки и звуки уведомлений обычно короче полуминуты.", color = SecondaryText, fontSize = 11.sp)
+                Text("Рингтоны, голосовые заметки и звуки уведомлений обычно короче полуминуты.", color = SecondaryText, fontSize = 12.sp)
                 SegmentedChoice(
                     options = listOf("Все", "15 с", "30 с", "1 мин", "2 мин"),
                     selectedIndex = listOf(0, 15, 30, 60, 120).indexOf(vm.minTrackSeconds).let { if (it < 0) 2 else it },
@@ -237,8 +237,8 @@ private fun ManagerMain(vm: NocturneViewModel) {
                 vm.libraryManagerPage = "duplicates"
             }
             ManagerRow(
-                "Редактор метаданных",
-                subtitle = "Изменить название, исполнителя и альбом любого трека. Автоподбор — в настройках",
+                "Редактор тегов",
+                subtitle = "Поиск пробелов в тегах, массовая правка и запись в файлы",
                 value = vm.metadataOverrides.size.takeIf { it > 0 }?.let { "правок: $it" },
                 arrow = true
             ) {
@@ -327,7 +327,7 @@ private fun ColumnScope.FoldersPage(vm: NocturneViewModel) {
                     )
                     Text(
                         "${formatRussianTrackCount(count)} · ${formatBytes(bytes)} · $path",
-                        color = SecondaryText, fontSize = 11.sp, maxLines = 1, overflow = TextOverflow.Ellipsis
+                        color = SecondaryText, fontSize = 12.sp, maxLines = 1, overflow = TextOverflow.Ellipsis
                     )
                 }
 
@@ -371,7 +371,7 @@ private fun ColumnScope.HiddenTracksPage(vm: NocturneViewModel) {
                     Spacer(Modifier.width(12.dp))
                     Column(modifier = Modifier.weight(1f)) {
                         Text(track.title.ifBlank { "Без названия" }, color = MainText, fontSize = 14.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
-                        Text(artistLabel(track.artist), color = SecondaryText, fontSize = 11.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                        Text(artistLabel(track.artist), color = SecondaryText, fontSize = 12.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
                     }
                     TextButton(onClick = { vm.unhideTracks(listOf(track.id)) }) { Text("Показать", color = Purple) }
                 }
@@ -445,7 +445,7 @@ private fun ColumnScope.DuplicatesPage(vm: NocturneViewModel) {
                     Column(
                         modifier = Modifier
                             .fillMaxWidth()
-                            .clip(cardShape(16))
+                            .clip(cardShape(18))
                             .background(NocturneColors.PanelRaised)
                             .padding(vertical = 6.dp)
                     ) {
@@ -467,79 +467,18 @@ private fun ColumnScope.DuplicatesPage(vm: NocturneViewModel) {
                                 Column(modifier = Modifier.weight(1f)) {
                                     Text(
                                         "${track.title.ifBlank { "Без названия" }} — ${artistLabel(track.artist)}",
-                                        color = MainText, fontSize = 13.sp, fontWeight = FontWeight.Medium,
+                                        color = MainText, fontSize = 14.sp, fontWeight = FontWeight.Medium,
                                         maxLines = 1, overflow = TextOverflow.Ellipsis
                                     )
                                     Text(
                                         "${formatLabelFromMime(track.mimeType)} · ${formatBytes(track.sizeBytes)} · ${formatDuration(track.duration)} · ${track.folderPath}",
-                                        color = SecondaryText, fontSize = 11.sp, maxLines = 1, overflow = TextOverflow.Ellipsis
+                                        color = SecondaryText, fontSize = 12.sp, maxLines = 1, overflow = TextOverflow.Ellipsis
                                     )
                                 }
                             }
                         }
                     }
                 }
-            }
-        }
-    }
-}
-
-// ---------- Редактор метаданных ----------
-
-@Composable
-private fun ColumnScope.EditorPage(vm: NocturneViewModel) {
-    var query by remember { mutableStateOf("") }
-    val needle = query.trim().lowercase()
-    val list = remember(vm.audioTracks, needle) {
-        if (needle.isEmpty()) {
-            vm.audioTracks
-        } else {
-            vm.audioTracks.filter {
-                it.title.lowercase().contains(needle) || it.artist.lowercase().contains(needle) || it.album.lowercase().contains(needle)
-            }
-        }
-    }
-
-    ScreenHeader(
-        title = "Редактор метаданных",
-        subtitle = "Нажми на трек, чтобы изменить его данные",
-        onBack = { vm.libraryManagerPage = "main" },
-        actions = {
-            if (vm.metadataOverrides.isNotEmpty()) {
-                TextButton(onClick = {
-                    vm.coroutineScope.launch { vm.resetMetadataOverrides() }
-                    vm.toast("Все правки сброшены")
-                }) { Text("Сбросить все", color = Purple) }
-            }
-        }
-    )
-    Spacer(Modifier.height(12.dp))
-    SearchPill(value = query, onValueChange = { query = it }, placeholder = "Название, исполнитель, альбом")
-    Spacer(Modifier.height(8.dp))
-
-    LazyColumn(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
-        items(list, key = { it.id }) { track ->
-            val edited = vm.metadataOverrides.containsKey(track.id)
-
-            Row(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .clip(cardShape(14))
-                    .clickable { Haptics.click(); vm.metadataEditTracks = listOf(track) }
-                    .padding(horizontal = 6.dp, vertical = 7.dp),
-                verticalAlignment = Alignment.CenterVertically
-            ) {
-                AlbumCover(track = track, modifier = Modifier.size(46.dp).clip(cardShape(10)))
-                Spacer(Modifier.width(12.dp))
-                Column(modifier = Modifier.weight(1f)) {
-                    Text(track.title.ifBlank { "Без названия" }, color = MainText, fontSize = 14.sp, fontWeight = FontWeight.Medium, maxLines = 1, overflow = TextOverflow.Ellipsis)
-                    Text(
-                        "${artistLabel(track.artist)} · ${albumLabel(track.album)}",
-                        color = SecondaryText, fontSize = 11.sp, maxLines = 1, overflow = TextOverflow.Ellipsis
-                    )
-                }
-
-                if (edited) Text("изменено", color = Purple, fontSize = 11.sp)
             }
         }
     }

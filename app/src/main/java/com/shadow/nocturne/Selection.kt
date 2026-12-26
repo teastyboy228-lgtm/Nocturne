@@ -307,7 +307,7 @@ internal fun SelectionTopBar(vm: NocturneViewModel, modifier: Modifier = Modifie
             Spacer(Modifier.width(8.dp))
 
             Column(modifier = Modifier.weight(1f)) {
-                Text("Выбрано: ${selection.ids.size}", color = MainText, fontSize = 18.sp, fontWeight = FontWeight.Bold)
+                Text("Выбрано: ${selection.ids.size}", color = MainText, fontSize = 20.sp, fontWeight = FontWeight.Bold)
 
                 val total = vm.selectedTracks().sumOf { it.duration }
 
@@ -316,7 +316,7 @@ internal fun SelectionTopBar(vm: NocturneViewModel, modifier: Modifier = Modifie
 
             Row(
                 modifier = Modifier
-                    .clip(cardShape(12))
+                    .clip(cardShape(14))
                     .clickable {
                         if (allSelected) selection.clear() else selection.selectAll(selection.pool)
                     }
@@ -325,7 +325,7 @@ internal fun SelectionTopBar(vm: NocturneViewModel, modifier: Modifier = Modifie
             ) {
                 Icon(Icons.Default.SelectAll, contentDescription = null, tint = Purple, modifier = Modifier.size(20.dp))
                 Spacer(Modifier.width(6.dp))
-                Text(if (allSelected) "Снять всё" else "Выбрать всё", color = Purple, fontSize = 13.sp, fontWeight = FontWeight.SemiBold)
+                Text(if (allSelected) "Снять всё" else "Выбрать всё", color = Purple, fontSize = 14.sp, fontWeight = FontWeight.SemiBold)
             }
         }
 
@@ -393,7 +393,7 @@ private fun BarAction(icon: ImageVector, label: String, danger: Boolean = false,
     Column(
         modifier = Modifier
             .width(76.dp)
-            .clip(cardShape(12))
+            .clip(cardShape(14))
             .clickable {
                 Haptics.click()
                 onClick()
@@ -406,7 +406,7 @@ private fun BarAction(icon: ImageVector, label: String, danger: Boolean = false,
         Text(
             text = label,
             color = if (danger) NocturneColors.Danger else MainText,
-            fontSize = 10.sp,
+            fontSize = 12.sp,
             maxLines = 1
         )
     }

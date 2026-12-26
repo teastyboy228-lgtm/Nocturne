@@ -92,7 +92,7 @@ internal fun SourceToggle(title: String, subtitle: String, checked: Boolean, onC
     ) {
         Column(modifier = Modifier.weight(1f)) {
             Text(title, color = NocturneColors.MainText, fontSize = 14.sp, fontWeight = FontWeight.Medium)
-            Text(subtitle, color = NocturneColors.SecondaryText, fontSize = 11.sp)
+            Text(subtitle, color = NocturneColors.SecondaryText, fontSize = 12.sp)
         }
 
         AppSwitch(checked = checked, onCheckedChange = onChange)

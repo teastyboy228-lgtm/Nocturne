@@ -182,7 +182,7 @@ internal fun ColumnScope.HomeScreen(vm: NocturneViewModel) {
                             Text(
                                 text = greeting,
                                 color = MainText,
-                                fontSize = 26.sp,
+                                fontSize = 24.sp,
                                 fontWeight = FontWeight.Bold
                             )
                             Spacer(Modifier.height(4.dp))
@@ -193,7 +193,7 @@ internal fun ColumnScope.HomeScreen(vm: NocturneViewModel) {
                                     "В медиатеке ${formatRussianTrackCount(audioTracks.size)}"
                                 },
                                 color = SecondaryText,
-                                fontSize = 13.sp
+                                fontSize = 14.sp
                             )
                         }
                     }
@@ -250,7 +250,7 @@ internal fun ColumnScope.HomeScreen(vm: NocturneViewModel) {
                                         Text(
                                             text = "Мои плейлисты",
                                             color = MainText,
-                                            fontSize = 18.sp,
+                                            fontSize = 20.sp,
                                             fontWeight = FontWeight.SemiBold,
                                             modifier = Modifier.weight(1f)
                                         )
@@ -292,7 +292,7 @@ internal fun ColumnScope.HomeScreen(vm: NocturneViewModel) {
                                                 Text(
                                                     text = "Нажми, чтобы управлять плейлистами",
                                                     color = SecondaryText,
-                                                    fontSize = 11.sp
+                                                    fontSize = 12.sp
                                                 )
                                             }
                                             Icon(
@@ -344,7 +344,7 @@ internal fun ColumnScope.HomeScreen(vm: NocturneViewModel) {
                                                         Text(
                                                             text = playlist.name,
                                                             color = MainText,
-                                                            fontSize = 13.sp,
+                                                            fontSize = 14.sp,
                                                             fontWeight = FontWeight.SemiBold,
                                                             maxLines = 1,
                                                             overflow = TextOverflow.Ellipsis
@@ -352,7 +352,7 @@ internal fun ColumnScope.HomeScreen(vm: NocturneViewModel) {
                                                         Text(
                                                             text = formatRussianTrackCount(playlistCounts[playlist.id] ?: 0),
                                                             color = SecondaryText,
-                                                            fontSize = 11.sp,
+                                                            fontSize = 12.sp,
                                                             maxLines = 1,
                                                             overflow = TextOverflow.Ellipsis
                                                         )
@@ -387,7 +387,7 @@ internal fun ColumnScope.HomeScreen(vm: NocturneViewModel) {
                             Text(
                                 text = "Все разделы скрыты. Включить их можно в Настройки → Персонализация → Интерфейс → Главная.",
                                 color = SecondaryText,
-                                fontSize = 13.sp
+                                fontSize = 14.sp
                             )
                         }
                     }

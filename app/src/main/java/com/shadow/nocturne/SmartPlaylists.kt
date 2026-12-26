@@ -144,7 +144,7 @@ fun SmartPlaylistsDialog(tracks: List<AudioTrack>, genres: Map<Long, List<String
             }
             Text(
                 "Подходит: ${found.size}" + if (found.size == 200) " (предел)" else "",
-                color = NocturneColors.SecondaryText, fontSize = 13.sp
+                color = NocturneColors.SecondaryText, fontSize = 14.sp
             )
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
                 TextButton(onClick = { store(saved + "${rule.rating};${rule.year};${rule.days};${rule.genre}") }) { Text("Сохранить правило") }

@@ -177,7 +177,7 @@ internal fun ColumnScope.MiniPlayer(vm: NocturneViewModel) {
                                     .fillMaxWidth()
                                     .then(if (gestures) Modifier else Modifier.horizontalScroll(rememberScrollState())),
                                 color = SecondaryText,
-                                fontSize = 11.sp,
+                                fontSize = 12.sp,
                                 maxLines = 1,
                                 softWrap = false,
                                 overflow = if (gestures) TextOverflow.Ellipsis else TextOverflow.Clip
@@ -199,7 +199,7 @@ internal fun ColumnScope.MiniPlayer(vm: NocturneViewModel) {
                                 }
                             },
                             modifier = Modifier.weight(1f),
-                            fontSize = 13.sp,
+                            fontSize = 14.sp,
                             maxLines = 1,
                             overflow = TextOverflow.Ellipsis
                         )

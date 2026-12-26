@@ -63,7 +63,7 @@ private fun Fold(tab: MarketCategory, title: String, first: Boolean = false, con
     Row(
         modifier = Modifier
             .fillMaxWidth()
-            .clip(cardShape(12))
+            .clip(cardShape(14))
             .background(NocturneColors.PanelRaised)
             .clickable { openSections[tab] = if (open) "" else title }
             .padding(horizontal = 12.dp, vertical = 10.dp),
@@ -141,7 +141,7 @@ internal fun PersonalizationMarket(onDismiss: () -> Unit, modifier: Modifier = M
             Text(
                 text = "Персонализация",
                 color = NocturneColors.MainText,
-                fontSize = 18.sp,
+                fontSize = 20.sp,
                 fontWeight = FontWeight.Bold,
                 modifier = Modifier
                     .weight(1f)
@@ -239,7 +239,7 @@ private fun ProfilesBar() {
             Text(
                 text = profile.name,
                 color = if (active) NocturneColors.Purple else NocturneColors.MainText,
-                fontSize = 13.sp,
+                fontSize = 14.sp,
                 fontWeight = if (active) FontWeight.SemiBold else FontWeight.Medium,
                 maxLines = 1,
                 modifier = Modifier
@@ -269,7 +269,7 @@ private fun ProfilesBar() {
         ) {
             Icon(Icons.Default.Add, contentDescription = "Сохранить оформление", tint = NocturneColors.Purple, modifier = Modifier.size(18.dp))
             if (profiles.isEmpty()) {
-                Text("Сохранить оформление", color = NocturneColors.Purple, fontSize = 13.sp, fontWeight = FontWeight.SemiBold, maxLines = 1)
+                Text("Сохранить оформление", color = NocturneColors.Purple, fontSize = 14.sp, fontWeight = FontWeight.SemiBold, maxLines = 1)
             }
         }
     }
@@ -320,7 +320,7 @@ private fun ProfileNameDialog(
     androidx.compose.material3.AlertDialog(
         onDismissRequest = onDismiss,
         containerColor = NocturneColors.PanelRaisedSolid,
-        title = { Text(title, color = NocturneColors.MainText, fontSize = 18.sp, fontWeight = FontWeight.SemiBold) },
+        title = { Text(title, color = NocturneColors.MainText, fontSize = 20.sp, fontWeight = FontWeight.SemiBold) },
         text = {
             Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 androidx.compose.material3.OutlinedTextField(
@@ -331,7 +331,7 @@ private fun ProfileNameDialog(
                     colors = appTextFieldColors()
                 )
 
-                Text(hint, color = NocturneColors.SecondaryText, fontSize = 11.sp, lineHeight = 14.sp)
+                Text(hint, color = NocturneColors.SecondaryText, fontSize = 12.sp, lineHeight = 16.sp)
             }
         },
         confirmButton = {
@@ -358,7 +358,7 @@ private fun ProfileEditDialog(
     androidx.compose.material3.AlertDialog(
         onDismissRequest = onDismiss,
         containerColor = NocturneColors.PanelRaisedSolid,
-        title = { Text("Профиль", color = NocturneColors.MainText, fontSize = 18.sp, fontWeight = FontWeight.SemiBold) },
+        title = { Text("Профиль", color = NocturneColors.MainText, fontSize = 20.sp, fontWeight = FontWeight.SemiBold) },
         text = {
             Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
                 androidx.compose.material3.OutlinedTextField(

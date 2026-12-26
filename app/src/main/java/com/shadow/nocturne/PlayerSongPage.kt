@@ -70,7 +70,7 @@ internal fun SongPage(
                     Text(
                         text = title,
                         color = MainText,
-                        fontSize = 26.sp,
+                        fontSize = 24.sp,
                         fontWeight = FontWeight.Bold,
                         maxLines = 1,
                         overflow = TextOverflow.Ellipsis,
@@ -89,7 +89,7 @@ internal fun SongPage(
                         Text(
                             text = artist,
                             color = SecondaryText,
-                            fontSize = 15.sp,
+                            fontSize = 16.sp,
                             maxLines = 1,
                             overflow = TextOverflow.Ellipsis,
                             textAlign = if (centered) TextAlign.Center else TextAlign.Start

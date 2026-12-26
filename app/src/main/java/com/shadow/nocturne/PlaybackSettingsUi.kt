@@ -54,7 +54,7 @@ private fun ToggleRow(title: String, subtitle: String?, checked: Boolean, onChan
         Column(modifier = Modifier.weight(1f)) {
             Text(title, color = MainText, fontSize = 14.sp, fontWeight = FontWeight.Medium)
 
-            if (subtitle != null) Text(subtitle, color = SecondaryText, fontSize = 11.sp)
+            if (subtitle != null) Text(subtitle, color = SecondaryText, fontSize = 12.sp)
         }
 
         AppSwitch(checked = checked, onCheckedChange = onChange)
@@ -160,7 +160,7 @@ internal fun ReplayGainSettings(vm: NocturneViewModel) {
                 Text(
                     "По альбомам сохраняется разница в громкости между треками одного альбома. " +
                         "Для альбомов без тегов используется усиление трека, пока не проанализирована вся библиотека.",
-                    color = SecondaryText, fontSize = 11.sp
+                    color = SecondaryText, fontSize = 12.sp
                 )
             }
 
@@ -220,7 +220,7 @@ internal fun ReplayGainSettings(vm: NocturneViewModel) {
             Text(
                 "Данные о громкости: ${ReplayGainEngine.knownCount} из ${vm.audioTracks.size} треков. " +
                     "Измерить всю библиотеку сразу можно в разделе «Управление библиотекой».",
-                color = SecondaryText, fontSize = 11.sp
+                color = SecondaryText, fontSize = 12.sp
             )
         }
     }
@@ -259,7 +259,7 @@ internal fun OutputProfilesSettings(vm: NocturneViewModel) {
                 Row(
                     modifier = Modifier
                         .fillMaxWidth()
-                        .clip(cardShape(12))
+                        .clip(cardShape(14))
                         .background(if (current) NocturneColors.PurpleSoft else NocturneColors.overlay(0.05f))
                         .padding(start = 12.dp, end = 4.dp, top = 8.dp, bottom = 8.dp),
                     verticalAlignment = Alignment.CenterVertically
@@ -268,14 +268,14 @@ internal fun OutputProfilesSettings(vm: NocturneViewModel) {
                         Text(
                             text = OutputProfiles.titleOf(key) + if (current) " · сейчас" else "",
                             color = if (current) NocturneColors.Purple else MainText,
-                            fontSize = 13.sp,
+                            fontSize = 14.sp,
                             fontWeight = FontWeight.SemiBold
                         )
                         Text(
                             text = snapshot.summary { index -> if (index == EQ_CUSTOM) "свой" else EQ_PRESETS.getOrNull(index)?.title ?: "—" },
                             color = SecondaryText,
-                            fontSize = 11.sp,
-                            lineHeight = 14.sp
+                            fontSize = 12.sp,
+                            lineHeight = 16.sp
                         )
                     }
 
@@ -343,7 +343,7 @@ internal fun HapticsSettings(vm: NocturneViewModel) {
             Spacer(Modifier.height(0.dp))
             Text(
                 "Отклик подчиняется системной настройке «Вибрация при касании».",
-                color = SecondaryText, fontSize = 11.sp,
+                color = SecondaryText, fontSize = 12.sp,
                 modifier = Modifier.padding(top = 2.dp)
             )
         }

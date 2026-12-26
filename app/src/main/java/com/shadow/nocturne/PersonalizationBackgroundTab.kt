@@ -41,8 +41,8 @@ internal fun TransparencyCategory() {
     Text(
         text = "Чем выше значение, тем прозрачнее элемент. Лучше всего видно с фоновой картинкой или градиентами. Диалоги, меню и шторки остаются сплошными.",
         color = NocturneColors.SecondaryText,
-        fontSize = 11.sp,
-        lineHeight = 14.sp,
+        fontSize = 12.sp,
+        lineHeight = 16.sp,
         modifier = Modifier.padding(horizontal = 4.dp)
     )
 
@@ -57,7 +57,7 @@ internal fun TransparencyCategory() {
     Row(
         modifier = Modifier
             .fillMaxWidth()
-            .clip(cardShape(12))
+            .clip(cardShape(14))
             .background(NocturneColors.PanelRaised)
             .clickable { expanded = !expanded }
             .padding(horizontal = 12.dp, vertical = 10.dp),
@@ -76,21 +76,21 @@ internal fun TransparencyCategory() {
             Column(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .clip(cardShape(12))
+                    .clip(cardShape(14))
                     .background(NocturneColors.PanelRaised)
                     .padding(start = 12.dp, end = 12.dp, top = 8.dp, bottom = 2.dp)
             ) {
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Column(modifier = Modifier.weight(1f)) {
-                        Text(element.title, color = NocturneColors.MainText, fontSize = 13.sp, fontWeight = FontWeight.Medium)
-                        Text(element.hint, color = NocturneColors.SecondaryText, fontSize = 11.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                        Text(element.title, color = NocturneColors.MainText, fontSize = 14.sp, fontWeight = FontWeight.Medium)
+                        Text(element.hint, color = NocturneColors.SecondaryText, fontSize = 12.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
                     }
 
                     if (own) {
                         Text(
                             text = "Общая",
                             color = NocturneColors.SecondaryText,
-                            fontSize = 11.sp,
+                            fontSize = 12.sp,
                             modifier = Modifier
                                 .clip(RoundedCornerShape(50))
                                 .background(NocturneColors.overlay(0.08f))

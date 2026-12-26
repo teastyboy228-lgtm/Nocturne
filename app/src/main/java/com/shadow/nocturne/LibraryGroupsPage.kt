@@ -101,7 +101,7 @@ internal fun GroupsPage(
                 modifier = Modifier.fillMaxWidth().padding(horizontal = 20.dp, vertical = 4.dp),
                 verticalAlignment = Alignment.CenterVertically
             ) {
-                Text(groupCountLabel(section, groups.size), color = SecondaryText, fontSize = 13.sp, modifier = Modifier.weight(1f))
+                Text(groupCountLabel(section, groups.size), color = SecondaryText, fontSize = 14.sp, modifier = Modifier.weight(1f))
                 IconButton(
                     onClick = { libraryGrid = !libraryGrid; saveLibraryPrefs() },
                     modifier = Modifier.size(36.dp)
@@ -202,14 +202,14 @@ private fun LibraryGroupRow(
             track = group.tracks.firstOrNull(),
             modifier = Modifier
                 .size(56.dp)
-                .clip(if (round) CircleShape else cardShape(12))
+                .clip(if (round) CircleShape else cardShape(14))
         )
         Spacer(Modifier.width(14.dp))
         Column(modifier = Modifier.weight(1f)) {
             Text(
                 text = group.name,
                 color = MainText,
-                fontSize = 15.sp,
+                fontSize = 16.sp,
                 fontWeight = FontWeight.Medium,
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis
@@ -252,13 +252,13 @@ private fun LibraryGroupCard(group: LibraryGroup, round: Boolean, onClick: () ->
         )
         Spacer(Modifier.height(6.dp))
         Text(
-            group.name, color = MainText, fontSize = 13.sp, fontWeight = FontWeight.Medium,
+            group.name, color = MainText, fontSize = 14.sp, fontWeight = FontWeight.Medium,
             maxLines = 1, overflow = TextOverflow.Ellipsis,
             textAlign = if (round) TextAlign.Center else TextAlign.Start,
             modifier = Modifier.fillMaxWidth()
         )
         Text(
-            group.subtitle, color = SecondaryText, fontSize = 11.sp,
+            group.subtitle, color = SecondaryText, fontSize = 12.sp,
             maxLines = 1, overflow = TextOverflow.Ellipsis,
             textAlign = if (round) TextAlign.Center else TextAlign.Start,
             modifier = Modifier.fillMaxWidth()

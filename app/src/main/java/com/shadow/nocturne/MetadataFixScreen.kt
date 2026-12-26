@@ -97,7 +97,7 @@ internal fun MetadataFixOverlay(vm: NocturneViewModel) {
             }
 
             Column(modifier = Modifier.weight(1f).padding(start = 14.dp)) {
-                Text("Метаданные", color = MainText, fontSize = 22.sp, fontWeight = FontWeight.Bold)
+                Text("Метаданные", color = MainText, fontSize = 24.sp, fontWeight = FontWeight.Bold)
                 Text(
                     text = when {
                         suggestions == null -> "Анализирую библиотеку…"
@@ -117,7 +117,7 @@ internal fun MetadataFixOverlay(vm: NocturneViewModel) {
                 Text(
                     text = item.title,
                     color = if (on) Purple else MainText,
-                    fontSize = 13.sp,
+                    fontSize = 14.sp,
                     fontWeight = if (on) FontWeight.SemiBold else FontWeight.Normal,
                     modifier = Modifier
                         .clip(RoundedCornerShape(50))
@@ -163,7 +163,7 @@ internal fun MetadataFixOverlay(vm: NocturneViewModel) {
                         Text(
                             text = suggestion.fileName.ifBlank { "Без имени файла" },
                             color = SecondaryText,
-                            fontSize = 11.sp,
+                            fontSize = 12.sp,
                             maxLines = 1,
                             overflow = TextOverflow.Ellipsis
                         )
@@ -172,7 +172,7 @@ internal fun MetadataFixOverlay(vm: NocturneViewModel) {
                             Text(
                                 text = "${change.field.label}: ${change.old.ifBlank { "—" }} → ${change.new}",
                                 color = MainText,
-                                fontSize = 13.sp,
+                                fontSize = 14.sp,
                                 maxLines = 2,
                                 overflow = TextOverflow.Ellipsis,
                                 modifier = Modifier.padding(top = 3.dp)
@@ -182,7 +182,7 @@ internal fun MetadataFixOverlay(vm: NocturneViewModel) {
                         Text(
                             text = suggestion.reason + if (suggestion.confidence == Confidence.MEDIUM) " · проверьте" else "",
                             color = if (suggestion.confidence == Confidence.MEDIUM) Purple else SecondaryText,
-                            fontSize = 11.sp,
+                            fontSize = 12.sp,
                             modifier = Modifier.padding(top = 3.dp)
                         )
                     }
@@ -211,7 +211,7 @@ internal fun MetadataFixOverlay(vm: NocturneViewModel) {
                 fontWeight = FontWeight.SemiBold,
                 modifier = Modifier
                     .weight(1f)
-                    .clip(cardShape(12))
+                    .clip(cardShape(14))
                     .background(if (selected.isEmpty()) NocturneColors.overlay(0.2f) else Purple)
                     .clickable(enabled = selected.isNotEmpty() && !busy) {
                         busy = true
@@ -235,10 +235,10 @@ private fun MetaAction(label: String, modifier: Modifier, onClick: () -> Unit) {
     Text(
         text = label,
         color = MainText,
-        fontSize = 13.sp,
+        fontSize = 14.sp,
         textAlign = androidx.compose.ui.text.style.TextAlign.Center,
         modifier = modifier
-            .clip(cardShape(12))
+            .clip(cardShape(14))
             .background(NocturneColors.PanelRaised)
             .clickable(onClick = onClick)
             .padding(vertical = 11.dp)

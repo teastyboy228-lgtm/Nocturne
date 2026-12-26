@@ -58,7 +58,7 @@ private fun FilterChipOption(label: String, selected: Boolean, onClick: () -> Un
     Text(
         text = label,
         color = if (selected) Purple else MainText,
-        fontSize = 13.sp,
+        fontSize = 14.sp,
         fontWeight = FontWeight.Medium,
         modifier = Modifier
             .clip(RoundedCornerShape(50))
@@ -120,7 +120,7 @@ internal fun LibraryFilterSheet(vm: NocturneViewModel) {
                 }
             }
 
-            Text("Подходит треков: $matching из ${vm.audioTracks.size}", color = SecondaryText, fontSize = 13.sp)
+            Text("Подходит треков: $matching из ${vm.audioTracks.size}", color = SecondaryText, fontSize = 14.sp)
 
             FilterGroup("Подборка") {
                 FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -188,7 +188,7 @@ private fun GroupMenuItem(icon: ImageVector, label: String, danger: Boolean = fa
         horizontalArrangement = Arrangement.spacedBy(18.dp)
     ) {
         Icon(icon, contentDescription = null, tint = tint, modifier = Modifier.size(22.dp))
-        Text(label, color = if (danger) NocturneColors.Danger else MainText, fontSize = 15.sp)
+        Text(label, color = if (danger) NocturneColors.Danger else MainText, fontSize = 16.sp)
     }
 }
 
@@ -212,10 +212,10 @@ internal fun GroupActionsSheet(vm: NocturneViewModel) {
                 modifier = Modifier.fillMaxWidth().padding(horizontal = 20.dp, vertical = 6.dp),
                 verticalAlignment = Alignment.CenterVertically
             ) {
-                AlbumCover(track = tracks.firstOrNull(), modifier = Modifier.size(52.dp).clip(cardShape(12)))
+                AlbumCover(track = tracks.firstOrNull(), modifier = Modifier.size(52.dp).clip(cardShape(14)))
                 Spacer(Modifier.width(14.dp))
                 Column(modifier = Modifier.weight(1f)) {
-                    Text(state.title, color = MainText, fontSize = 15.sp, fontWeight = FontWeight.SemiBold, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                    Text(state.title, color = MainText, fontSize = 16.sp, fontWeight = FontWeight.SemiBold, maxLines = 1, overflow = TextOverflow.Ellipsis)
                     Text(state.subtitle, color = SecondaryText, fontSize = 12.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
                 }
             }

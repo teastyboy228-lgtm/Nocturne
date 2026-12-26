@@ -32,8 +32,7 @@ internal object GenreGrouping {
         Group("Metal", "Metal", "metal", "метал", "deathcore", "djent", "grindcore", "thrash", "doom", "sludge"),
         Group("Electronic", "Electronic", "hardstyle", "happyhardcore", "gabber", "hardcoretechno"),
         Group("Hip-Hop", "Hip-Hop", "hiphop", "trap", "drill", "grime", "boombap", "gangsta", "horrorcore", "crunk", "рэп", "хипхоп"),
-        Group("Indie", "Rock", "indie", "инди", "dreampop", "shoegaze", "bedroompop", "nugaze"),
-        Group("Alternative", "Rock", "alternative", "альтернатив", "postpunk", "postrock", "grunge", "newwave", "darkwave", "coldwave", "goth", "industrial", "britpop", "mathrock"),
+        Group("Alternative", "Rock", "indie", "инди", "dreampop", "shoegaze", "bedroompop", "nugaze", "alternative", "альтернатив", "postpunk", "postrock", "grunge", "newwave", "darkwave", "coldwave", "goth", "industrial", "britpop", "mathrock"),
         Group("Punk & Hardcore", "Rock", "punk", "панк", "hardcore", "screamo", "emocore"),
         Group("Rock", "Rock", "rock", "рок", "psychedelic"),
         Group("Ambient & Chill", "Electronic", "ambient", "амбиент", "lofi", "chill", "downtempo", "triphop", "newage", "meditat", "lounge", "drone"),
@@ -184,23 +183,29 @@ internal object GenreGrouping {
 
         // Группа из одного-двух треков вливается в своё семейство.
         val sizes = picked.values.flatten().groupingBy { it }.eachCount()
+        // Порог растёт с библиотекой: от 5 треков в маленькой до 20 в большой.
+        val minGroup = (evidence.size / 80).coerceIn(MIN_GROUP, MAX_MIN_GROUP)
 
         fun fold(name: String): String {
-            if ((sizes[name] ?: 0) >= MIN_GROUP) return name
+            if ((sizes[name] ?: 0) >= minGroup) return name
 
             val russian = name.startsWith("Russian ")
             val plain = name.removePrefix("Russian ")
             val broad = broadByName[plain] ?: plain
             fun regionalName(base: String) = if (russian && base in regional) "Russian $base" else base
 
-            return listOfNotNull(broad, fallback[plain]).map(::regionalName)
-                .firstOrNull { it != name && (sizes[it] ?: 0) >= MIN_GROUP } ?: name
+            val targets = listOfNotNull(broad, fallback[plain])
+            // Русский шансон ближе всего к русской эстраде.
+            val close = if (plain == "Chanson") listOf("Russian Pop") else emptyList()
+
+            return (close + targets.map(::regionalName) + targets)
+                .firstOrNull { it != name && (sizes[it] ?: 0) >= minGroup } ?: name
         }
 
         evidence.forEach { e ->
             val names = picked[e.id]?.map(::fold)?.distinct()
                 // Жанр не определён: остаётся то, что записано в файле.
-                ?: e.file.ifEmpty { e.detailed }
+                ?: e.file.ifEmpty { e.detailed }.filterNot { Genres.squash(it) == NOT_A_GENRE }
 
             if (names.isNotEmpty()) {
                 primary[e.id] = names.first()
@@ -212,6 +217,10 @@ internal object GenreGrouping {
     }
 
     private const val MIN_GROUP = 5
+    private const val MAX_MIN_GROUP = 20
+
+    /** Пометка о языке из тегов: в список жанров не попадает. */
+    private val NOT_A_GENRE = Genres.squash("Музыка на русском языке")
 
     /** Таблица для разбора: какие жанры есть в библиотеке и куда они попали. */
     fun report(evidence: List<GenreEvidence>, level: GenreLevel): String = buildString {

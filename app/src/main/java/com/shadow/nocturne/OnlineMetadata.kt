@@ -51,6 +51,15 @@ internal object OnlineLyrics {
         return text
     }
 
+    /** Текст, вставленный пользователем: хранится там же, где загруженный. */
+    fun saveManual(context: Context, track: AudioTrack, text: String) {
+        file(context, track).apply { parentFile?.mkdirs() }.writeText(text)
+        marker(context, track, "miss").delete()
+        marker(context, track, "miss-synced").delete()
+        forgetLyrics(track.id)
+        LyricsIndex.add(track.id)
+    }
+
     /** Недавно уже искали и не нашли: повторять запросы рано (кроме явного нажатия кнопки). */
     fun recentMiss(context: Context, track: AudioTrack, syncedOnly: Boolean): Boolean {
         val now = System.currentTimeMillis()
@@ -115,6 +124,16 @@ internal object OnlineGenres {
 
     fun choose(context: Context, id: Long, genre: String) {
         prefs(context, CHOSEN).edit().putString(id.toString(), genre).apply()
+    }
+
+    /** Жанры, заданные вручную или принятые из проверки: id трека → строка жанров. */
+    fun chosen(context: Context): Map<Long, String> = prefs(context, CHOSEN).all.mapNotNull { (key, value) ->
+        val id = key.toLongOrNull()
+        if (id != null && value is String && value.isNotEmpty()) id to value else null
+    }.toMap()
+
+    fun forget(context: Context, ids: List<Long>) {
+        prefs(context, CHOSEN).edit().apply { ids.forEach { remove(it.toString()) } }.apply()
     }
 
     fun reset(vm: NocturneViewModel, context: Context) {

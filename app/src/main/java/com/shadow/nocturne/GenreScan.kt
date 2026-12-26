@@ -57,6 +57,7 @@ internal class ScanOutcome(val retry: Boolean)
  */
 internal object GenreScan {
     const val WORK_NAME = "nocturne_genre_scan"
+    private const val PARALLEL = 4
     private const val INPUT_FILE = "genre_scan_input.json"
 
     private fun prefs(context: Context) = context.getSharedPreferences("nocturne_genre_scan", Context.MODE_PRIVATE)
@@ -196,16 +197,25 @@ internal object GenreScan {
         }
 
         try {
+            coroutineScope {
+            // Следующие треки опрашиваются заранее; результаты разбираются по порядку.
+            val ahead = HashMap<Long, Deferred<Result<Found>>>()
+
             for ((index, item) in items.withIndex()) {
                 val track = item.track
                 // При повторном запуске после обрыва связи уже проверенные треки пропускаются.
                 if (track.id.toString() in checked) continue
                 val down = SourceHealth.paused().let { if (it.isEmpty()) "" else ". Сейчас на паузе: $it" }
                 say("Проверка: ${index + 1} из ${items.size}, несоответствий ${proposals.size}$down")
+                items.subList(index, minOf(index + PARALLEL, items.size)).forEach { next ->
+                    if (next.track.id.toString() !in checked) {
+                        ahead.getOrPut(next.track.id) { async { runCatching { findGenres(next.track) } } }
+                    }
+                }
                 var attempt = 0
                 while (true) {
                     try {
-                        val result = findGenres(track)
+                        val result = ahead.remove(track.id)?.await()?.getOrThrow() ?: findGenres(track)
                         val found = result.genres
                         if (found.isEmpty()) {
                             if (result.complete) {
@@ -253,6 +263,9 @@ internal object GenreScan {
                     break
                 }
                 if (index % 20 == 19) save(app, HashSet(checked), HashSet(notFound))
+            }
+
+            ahead.values.forEach { it.cancel() }
             }
             val down = SourceHealth.report()
             status = if (lostConnection) "Нет связи: $down. Проверка продолжится с этого места"
@@ -406,10 +419,10 @@ private fun GenreScanDialog(vm: NocturneViewModel, onDismiss: () -> Unit) {
                         ) {
                             Checkbox(checked = checked, onCheckedChange = null)
                             Column(Modifier.padding(start = 8.dp)) {
-                                Text(item.name, color = NocturneColors.MainText, fontSize = 13.sp, maxLines = 1)
+                                Text(item.name, color = NocturneColors.MainText, fontSize = 14.sp, maxLines = 1)
                                 Text(
                                     "${item.issue.label}: ${item.current.ifEmpty { "—" }} → ${item.found}",
-                                    color = NocturneColors.SecondaryText, fontSize = 11.sp
+                                    color = NocturneColors.SecondaryText, fontSize = 12.sp
                                 )
                             }
                         }

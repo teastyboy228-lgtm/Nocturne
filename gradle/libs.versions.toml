@@ -16,8 +16,10 @@ androidxTestExt = "1.3.0"
 androidxTestRunner = "1.7.0"
 uiautomator = "2.4.0"
 profileinstaller = "1.4.1"
+taglib = "1.0.6"
 
 [libraries]
+taglib = { group = "io.github.kyant0", name = "taglib", version.ref = "taglib" }
 androidx-core-ktx = { group = "androidx.core", name = "core-ktx", version.ref = "coreKtx" }
 junit = { group = "junit", name = "junit", version.ref = "junit" }
 androidx-lifecycle-runtime-ktx = { group = "androidx.lifecycle", name = "lifecycle-runtime-ktx", version.ref = "lifecycleRuntimeKtx" }

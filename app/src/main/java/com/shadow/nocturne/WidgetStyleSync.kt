@@ -4,7 +4,6 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.platform.LocalContext
-import androidx.glance.appwidget.updateAll
 import com.shadow.nocturne.ui.theme.NocturneColors
 import com.shadow.nocturne.ui.theme.NocturneThemeState
 import com.shadow.nocturne.ui.theme.UiExtras
@@ -47,7 +46,7 @@ internal fun WidgetStyleSync(vm: NocturneViewModel) {
             // Выбрали «Цвета обложки» при играющем треке: цвет берём сразу, а не при следующей смене трека.
             if (source == WidgetSource.Cover && trackUri != null) runCatching { WidgetStyleStore.updateCover(context, trackUri) }
 
-            runCatching { NocturneWidget().updateAll(context.applicationContext) }
+            refreshWidget(context)
         }
     }
 }

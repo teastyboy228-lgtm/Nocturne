@@ -16,7 +16,7 @@ class GenreGroupingTest {
             "Melodic Death Metal" to "Metal", "Folk Metal" to "Metal", "Pop Punk" to "Punk & Hardcore",
             "Electropop" to "Pop", "Trip-Hop" to "Ambient & Chill", "Liquid Funk" to "Electronic",
             "Deep House" to "Electronic", "Alternative Rock" to "Rock", "Game" to "Soundtrack", "Classic Rock" to "Rock", "Post-Punk" to "Alternative",
-            "Indie Folk" to "Indie", "Cloud Rap" to "Hip-Hop", "Reggaeton" to "Latin", "Russian Rock" to "Rock"
+            "Indie Folk" to "Alternative", "Cloud Rap" to "Hip-Hop", "Reggaeton" to "Latin", "Russian Rock" to "Rock"
         ).forEach { (name, group) -> assertEquals(name, group, GenreGrouping.groupOf(name)) }
         assertNull(GenreGrouping.groupOf("Qwerty"))
     }
@@ -25,6 +25,16 @@ class GenreGroupingTest {
     fun preciseGenreBeatsGeneralFileTag() {
         val result = GenreGrouping.apply(List(3) { e(it.toLong(), "Alternative Metal", "Rock") }, GenreLevel.NORMAL)
         assertEquals(listOf("Metal"), result.allById[0L])
+    }
+
+    @Test
+    fun bigLibraryMergesGroupsUnderTwentyTracks() {
+        val tracks = List(1600) { e(it.toLong(), "Rock") } + List(8) { e(2000L + it, "Punk") } +
+            List(25) { e(3000L + it, "Metal") }
+        val result = GenreGrouping.apply(tracks, GenreLevel.NORMAL)
+
+        assertEquals("Rock", result.primaryById[2000L])
+        assertEquals("Metal", result.primaryById[3000L])
     }
 
     @Test

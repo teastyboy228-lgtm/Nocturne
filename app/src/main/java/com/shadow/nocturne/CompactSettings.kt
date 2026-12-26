@@ -118,7 +118,7 @@ internal fun MiniSegments(options: List<String>, selectedIndex: Int, onSelect: (
                 modifier = Modifier
                     .weight(1f)
                     .height(40.dp)
-                    .clip(cardShape(8))
+                    .clip(cardShape(10))
                     .then(if (selected) Modifier.background(softAccentBrush()) else Modifier)
                     .selectable(selected = selected, role = Role.RadioButton) { Haptics.click(); onSelect(index) },
                 contentAlignment = Alignment.Center

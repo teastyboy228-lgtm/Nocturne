@@ -135,7 +135,7 @@ internal fun ColumnScope.EntityPage(
                                     track = tracks.firstOrNull(),
                                     modifier = Modifier
                                         .size(56.dp)
-                                        .clip(if (type == "Исполнитель") CircleShape else cardShape(12))
+                                        .clip(if (type == "Исполнитель") CircleShape else cardShape(14))
                                 )
                             }
                         )
@@ -143,9 +143,9 @@ internal fun ColumnScope.EntityPage(
                         if (albumArtist != null && albumArtist != UNKNOWN_ARTIST_LABEL) {
                             Text(
                                 text = "Исполнитель: $albumArtist",
-                                color = Purple, fontSize = 13.sp, fontWeight = FontWeight.Medium,
+                                color = Purple, fontSize = 14.sp, fontWeight = FontWeight.Medium,
                                 modifier = Modifier
-                                    .clip(cardShape(8))
+                                    .clip(cardShape(10))
                                     .clickable {
                                         libraryEntitySort = "По порядку"
                                         libraryEntityType = "Исполнитель"
@@ -168,7 +168,7 @@ internal fun ColumnScope.EntityPage(
                                     Column(
                                         modifier = Modifier
                                             .width(116.dp)
-                                            .clip(cardShape(12))
+                                            .clip(cardShape(14))
                                             .combinedClickable(
                                                 onClick = {
                                                     Haptics.tick()
@@ -189,11 +189,11 @@ internal fun ColumnScope.EntityPage(
                                     ) {
                                         AlbumCover(
                                             track = album.tracks.firstOrNull(),
-                                            modifier = Modifier.size(108.dp).clip(cardShape(12))
+                                            modifier = Modifier.size(108.dp).clip(cardShape(14))
                                         )
                                         Spacer(Modifier.height(4.dp))
                                         Text(album.name, color = MainText, fontSize = 12.sp, fontWeight = FontWeight.Medium, maxLines = 1, overflow = TextOverflow.Ellipsis)
-                                        Text(formatRussianTrackCount(album.tracks.size), color = SecondaryText, fontSize = 11.sp, maxLines = 1)
+                                        Text(formatRussianTrackCount(album.tracks.size), color = SecondaryText, fontSize = 12.sp, maxLines = 1)
                                     }
                                 }
                             }
