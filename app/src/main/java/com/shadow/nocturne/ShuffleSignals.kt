@@ -12,7 +12,9 @@ internal class TrackSignals(
     val daysSinceAdded: Long? = null,
     val artistAffinity: Double = 0.0,
     val genreAffinity: Double = 0.0,
-    val sameHourPlays: Int = 0
+    val sameHourPlays: Int = 0,
+    /** Пропуски за последние две недели (входят и в [skips]). */
+    val recentSkips: Int = 0
 )
 
 /** Вес трека внутри своей группы: чем больше, тем раньше он вероятнее сыграет. */
@@ -20,7 +22,9 @@ internal fun shuffleWeight(s: TrackSignals): Double {
     var weight = when (s.rating) { 5 -> 2.0; 4 -> 1.5; 2 -> 0.5; 1 -> 0.2; else -> 1.0 }
 
     // Доля дослушиваний: часто пропускаемые опускаются.
-    if (s.plays + s.skips > 0) weight *= 0.4 + 1.2 * (s.plays + 1.0) / (s.plays + s.skips + 2.0)
+    // Свежие пропуски считаются вдвойне: очередь быстрее подстраивается под настроение.
+    val skips = s.skips + s.recentSkips
+    if (s.plays + skips > 0) weight *= 0.4 + 1.2 * (s.plays + 1.0) / (s.plays + skips + 2.0)
 
     // Только что звучавшее отдыхает, давно забытое поднимается.
     val last = s.hoursSinceLast
@@ -40,7 +44,7 @@ internal fun NocturneViewModel.shuffleWeights(): Map<Long, Double> {
     val tracks = audioTracks
     val now = System.currentTimeMillis()
     val hour = Calendar.getInstance().get(Calendar.HOUR_OF_DAY)
-    val journal = ListenStats.signals(context, now - 90L * 86_400_000L, hour).associateBy { it.trackId }
+    val journal = ListenStats.signals(context, now - 90L * 86_400_000L, hour, now - 14L * 86_400_000L).associateBy { it.trackId }
     val counts = mostPlayedCounts
     val genres = genreByTrackId
 
@@ -68,7 +72,8 @@ internal fun NocturneViewModel.shuffleWeights(): Map<Long, Double> {
                 daysSinceAdded = if (track.dateAdded > 0) (now / 1000 - track.dateAdded) / 86_400L else null,
                 artistAffinity = artists[track.artist.lowercase()] ?: 0.0,
                 genreAffinity = genres[track.id]?.let { genreScores[it] } ?: 0.0,
-                sameHourPlays = entry?.sameHour ?: 0
+                sameHourPlays = entry?.sameHour ?: 0,
+                recentSkips = entry?.recentSkips ?: 0
             )
         )
     }

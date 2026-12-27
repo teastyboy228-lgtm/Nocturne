@@ -332,9 +332,9 @@ internal fun PlaylistDetailOverlay(vm: NocturneViewModel) {
                                                 Text(track.title.ifBlank { "Без названия" }, color = if (isCurrentTrack) Purple else MainText, fontSize = 14.sp, fontWeight = FontWeight.SemiBold, maxLines = 1, overflow = TextOverflow.Ellipsis)
                                                 Spacer(Modifier.height(3.dp))
                                                 Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.fillMaxWidth()) {
-                                                    Text(track.artist.ifBlank { "Неизвестный исполнитель" }, color = SecondaryText, fontSize = 12.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                                                    Text(track.artist.ifBlank { "Неизвестный исполнитель" }, color = SecondaryText, fontSize = 12.sp, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f, fill = false))
                                                     Text("  ·  ", color = Purple, fontSize = 12.sp, fontWeight = FontWeight.Bold)
-                                                    Text(track.album.ifBlank { "Без альбома" }, color = SecondaryText.copy(alpha = 0.85f), fontSize = 12.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                                                    Text(track.album.ifBlank { "Без альбома" }, color = SecondaryText.copy(alpha = 0.85f), fontSize = 12.sp, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f, fill = false))
                                                 }
                                             }
                                             Text(

@@ -238,7 +238,7 @@ private fun ManagerMain(vm: NocturneViewModel) {
             }
             ManagerRow(
                 "Редактор тегов",
-                subtitle = "Поиск пробелов в тегах, массовая правка и запись в файлы",
+                subtitle = "Теги, предложения, жанры и обложки из интернета",
                 value = vm.metadataOverrides.size.takeIf { it > 0 }?.let { "правок: $it" },
                 arrow = true
             ) {

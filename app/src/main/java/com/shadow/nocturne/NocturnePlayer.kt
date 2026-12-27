@@ -653,7 +653,13 @@ class NocturnePlayer(context: Context) {
                     { index -> items[index].mediaId in source.favorites },
                     source.mode,
                     weightOf = { index -> source.weights[items[index].mediaId.toLongOrNull()] ?: 1.0 },
-                    artistOf = { index -> items[index].mediaMetadata.artist?.toString()?.lowercase().orEmpty() }
+                    artistOf = { index -> items[index].mediaMetadata.artist?.toString()?.lowercase().orEmpty() },
+                    albumOf = { index -> items[index].mediaMetadata.albumTitle?.toString().orEmpty() },
+                    jumpOf = source.genres.takeIf { it.isNotEmpty() }?.let { genres ->
+                        { a: Int, b: Int ->
+                            GenreGrouping.jump(genres[items[a].mediaId.toLongOrNull()], genres[items[b].mediaId.toLongOrNull()])
+                        }
+                    }
                 )
             }
 

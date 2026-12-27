@@ -72,7 +72,7 @@ fun NocturneApp(vm: NocturneViewModel) {
                 showMetadataFix -> showMetadataFix = false
 
                 showLibraryManager -> {
-                    if (libraryManagerPage != "main") libraryManagerPage = "main" else showLibraryManager = false
+                    if (libraryManagerPage != "main") vm.leaveLibraryPage() else showLibraryManager = false
                 }
 
                 showPersonalization -> showPersonalization = false
@@ -89,6 +89,8 @@ fun NocturneApp(vm: NocturneViewModel) {
                 }
 
                 showingPlaylists -> showingPlaylists = false
+
+                comingSoonScreen == "Настройки" && vm.settingsPage.isNotEmpty() -> vm.settingsPage = ""
 
                 comingSoonScreen != null -> {
                     if (comingSoonScreen == "Настройки") selectedTab = "Главная"
@@ -322,6 +324,8 @@ fun NocturneApp(vm: NocturneViewModel) {
             }
         }
 
+        AutoTasksEffect(vm)
+
         // Недельные миксы: жанры приходят позже треков, поэтому эффект перезапускается и по ним.
         // Цикл просыпается раз в сутки, чтобы новый трёхдневный период начался и в долго открытом приложении.
         LaunchedEffect(audioTracks, genreByTrackId) {
@@ -472,7 +476,6 @@ fun NocturneApp(vm: NocturneViewModel) {
             }
 
             EqualizerOverlay(vm)
-            MetadataFixOverlay(vm)
             LibraryManagerOverlay(vm)
 
             // Персонализация закрывает всю страницу, включая навигацию.

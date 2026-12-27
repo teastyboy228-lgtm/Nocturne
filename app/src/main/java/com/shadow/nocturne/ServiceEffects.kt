@@ -163,6 +163,7 @@ internal fun PlaybackService.applyPlaybackOptions(activePlayer: ExoPlayer) {
     applyEffects()
     applyReplayGain(activePlayer.currentMediaItem, smooth = true)
     crossfade?.refresh()
+    EdgeSkip.apply(this)
 }
 
 internal fun PlaybackService.cancelSleepTimer() {
@@ -177,15 +178,24 @@ internal fun PlaybackService.cancelSleepTimer() {
 }
 
 internal fun PlaybackService.startSleepTimer(minutes: Int) {
-    cancelSleepTimer()
+    startSleepTimerMs(minutes.coerceAtLeast(1) * 60_000L)
+}
 
-    val durationMs = minutes.coerceAtLeast(1) * 60_000L
+/** Добавляет [minutes] к оставшемуся времени (встряхивание и кнопка в уведомлении). */
+internal fun PlaybackService.extendSleepTimer(minutes: Int) {
+    val leftMs = PlaybackOptions.sleepEndsAt - SystemClock.elapsedRealtime()
+
+    if (leftMs > 0L) startSleepTimerMs(leftMs + minutes * 60_000L)
+}
+
+private fun PlaybackService.startSleepTimerMs(durationMs: Long) {
+    cancelSleepTimer()
 
     PlaybackOptions.sleepEndsAt = SystemClock.elapsedRealtime() + durationMs
     // Плавное затухание заканчивается ровно к концу таймера.
     handler.postDelayed(sleepRunnable, (durationMs - SLEEP_FADE_MS).coerceAtLeast(0L))
     // Встряхивание продлевает таймер на 10 минут и возвращает громкость.
-    ShakeExtend.start(applicationContext) { startSleepTimer(10) }
+    ShakeExtend.start(applicationContext) { extendSleepTimer(10) }
     mediaSession?.setMediaButtonPreferences(
         mediaButtonPreferences + CommandButton.Builder(CommandButton.ICON_PLUS)
             .setDisplayName("Таймер +10 мин")

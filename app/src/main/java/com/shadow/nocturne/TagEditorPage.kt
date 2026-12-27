@@ -26,6 +26,10 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.runtime.rememberCoroutineScope
+import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.delay
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -47,6 +51,10 @@ import kotlinx.coroutines.launch
 
 private val filters = listOf("Все", "Без исполнителя", "Без альбома", "Без жанра", "Без года", "Без номера", "С правками", "Кодировка")
 private val sorts = listOf("Название", "Альбом", "Файл")
+private val sections = listOf("Треки", "Предложения", "Интернет")
+
+/** Столько треков проверяется в интернете за один раз: сервер отвечает не быстрее раза в пару секунд. */
+private const val ONLINE_LIMIT = 30
 
 /** Столько файлов уходит в один системный запрос на запись. */
 private const val WRITE_LIMIT = 500
@@ -60,6 +68,9 @@ private class BatchPreview(val title: String, val lines: List<String>, val chang
  */
 @Composable
 internal fun ColumnScope.TagEditorPage(vm: NocturneViewModel) {
+    var section by remember { mutableStateOf(0) }
+    var online by remember { mutableStateOf<String?>(null) }
+    val scope = rememberCoroutineScope()
     var query by remember { mutableStateOf("") }
     var filter by remember { mutableStateOf(0) }
     var sort by remember { mutableStateOf(0) }
@@ -178,19 +189,95 @@ internal fun ColumnScope.TagEditorPage(vm: NocturneViewModel) {
         permission.launch(IntentSenderRequest.Builder(request.intentSender).build())
     }
 
+    /** Альбом и год из уверенных совпадений той же версии; заполняются только пустые поля. */
+    fun findOnline() {
+        val single = picked.singleOrNull()
+
+        if (single != null) {
+            onlineLookupTrack = single
+            return
+        }
+
+        val targets = picked.filter { isUnknownTag(it.album) || it.year <= 0 }.take(ONLINE_LIMIT)
+
+        if (targets.isEmpty()) {
+            vm.toast("У выбранных треков альбом и год уже заполнены")
+            return
+        }
+
+        scope.launch {
+            val lines = ArrayList<String>()
+            val changes = LinkedHashMap<Long, MetaOverride>()
+
+            targets.forEachIndexed { index, track ->
+                online = "Поиск: ${index + 1} из ${targets.size}"
+
+                val best = try {
+                    OnlineSearch.search(track, pauseMs = 1_500L).firstOrNull { it.confident }
+                } catch (e: CancellationException) {
+                    throw e
+                } catch (_: Exception) {
+                    null
+                }
+
+                if (best != null) {
+                    val album = best.album.takeIf { it.isNotBlank() && isUnknownTag(track.album) }
+                    val year = best.year.toIntOrNull()?.takeIf { track.year <= 0 }
+
+                    if (album != null || year != null) {
+                        val (id, override) = change(track) { it.copy(album = album ?: it.album, year = year ?: it.year) }
+
+                        changes[id] = override
+                        lines.add(track.title + "\n→ " + listOfNotNull(album, year?.toString()).joinToString(" · "))
+                    }
+                }
+
+                delay(1_500L)
+            }
+
+            online = null
+            preview = BatchPreview(
+                title = if (changes.isEmpty()) "Ничего уверенного не найдено" else "Найдено: ${formatRussianTrackCount(changes.size)}",
+                lines = lines,
+                changes = changes
+            )
+        }
+    }
+
     BackHandler(enabled = selected.isNotEmpty()) { selected = emptySet() }
 
     ScreenHeader(
         title = "Редактор тегов",
-        subtitle = if (picked.isEmpty()) formatRussianTrackCount(list.size) else "Выбрано: ${picked.size} из ${list.size}",
-        onBack = { vm.libraryManagerPage = "main" },
+        subtitle = online ?: if (picked.isEmpty()) formatRussianTrackCount(list.size) else "Выбрано: ${picked.size} из ${list.size}",
+        onBack = { vm.leaveLibraryPage() },
         actions = {
-            TextButton(onClick = { selected = if (picked.size == list.size) emptySet() else list.map { it.id }.toSet() }) {
+            if (section == 0) TextButton(onClick = { selected = if (picked.size == list.size) emptySet() else list.map { it.id }.toSet() }) {
                 Text(if (list.isNotEmpty() && picked.size == list.size) "Снять" else "Выбрать все", color = Purple)
             }
         }
     )
-    Spacer(Modifier.height(12.dp))
+    Spacer(Modifier.height(8.dp))
+    ChipRow(sections, section) { section = it }
+
+    if (section == 1) {
+        MetadataFixContent(vm)
+        return
+    }
+
+    if (section == 2) {
+        Column(
+            modifier = Modifier.weight(1f).verticalScroll(rememberScrollState()),
+            verticalArrangement = Arrangement.spacedBy(10.dp)
+        ) {
+            DataCard { OnlineGenreSettings(vm) }
+            OnlineCoversSettings(vm)
+            DiscogsSettings()
+            LastFmSettings()
+        }
+        return
+    }
+
+    Spacer(Modifier.height(4.dp))
     SearchPill(value = query, onValueChange = { query = it }, placeholder = "Название, исполнитель, альбом, файл")
     Spacer(Modifier.height(8.dp))
     ChipRow(filters, filter) { filter = it }
@@ -244,6 +331,7 @@ internal fun ColumnScope.TagEditorPage(vm: NocturneViewModel) {
             TextButton(onClick = { fromFileNames() }) { Text("Из имени файла", color = Purple) }
             TextButton(onClick = { number() }) { Text("Нумерация", color = Purple) }
             TextButton(onClick = { repairEncoding() }) { Text("Исправить кодировку", color = Purple) }
+            TextButton(enabled = online == null, onClick = { findOnline() }) { Text("Из интернета", color = Purple) }
             TextButton(onClick = { writeToFiles() }) { Text("В файлы", color = Purple) }
         }
     }

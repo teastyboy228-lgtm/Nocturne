@@ -53,6 +53,7 @@ internal object GenreGrouping {
         "trapmetal" to "Hip-Hop", "rapcore" to "Alternative", "raprock" to "Alternative", "rapmetal" to "Metal",
         "rap" to "Hip-Hop", "рап" to "Hip-Hop", "emorap" to "Hip-Hop", "cloudrap" to "Hip-Hop",
         "emo" to "Punk & Hardcore", "midwestemo" to "Punk & Hardcore", "ska" to "Punk & Hardcore",
+        "adultcontemporary" to "Pop", "современнаямузыкадлявзрослых" to "Pop",
         "ost" to "Soundtrack", "score" to "Soundtrack", "dub" to "Reggae", "world" to "Folk & Country",
         "classic" to "Classical", "барокко" to "Classical",
         "alternativerock" to "Rock", "glam" to "Rock", "aor" to "Rock",
@@ -86,6 +87,32 @@ internal object GenreGrouping {
     )
 
     private val broadByName = groups.associate { it.name to it.broad }
+
+    // Семейства, между которыми переход звучит естественно.
+    private val neighbours = listOf(
+        "Rock" to "Metal", "Rock" to "Pop", "Rock" to "Folk & World", "Pop" to "Electronic", "Pop" to "Hip-Hop",
+        "Pop" to "Jazz & Soul", "Pop" to "Folk & World", "Electronic" to "Hip-Hop", "Hip-Hop" to "Jazz & Soul",
+        "Folk & World" to "Classical & Soundtrack", "Jazz & Soul" to "Classical & Soundtrack"
+    )
+
+    /** Насколько резок переход между жанрами: 0 — тот же, 1 — близкие или неизвестные, 2 — далёкие. */
+    fun jump(from: String?, to: String?): Int {
+        val a = from?.let { groupOf(it) } ?: return 1
+        val b = to?.let { groupOf(it) } ?: return 1
+
+        if (a == b) return 0
+
+        val x = broadByName[a] ?: a
+        val y = broadByName[b] ?: b
+
+        // Спокойная музыка внутри электроники далека от танцевальной и тяжёлой.
+        if (a == "Ambient & Chill" || b == "Ambient & Chill") {
+            val other = if (a == "Ambient & Chill") y else x
+            return if (other == "Metal" || other == "Rock") 2 else 1
+        }
+
+        return if (x == y || (x to y) in neighbours || (y to x) in neighbours) 1 else 2
+    }
 
     private val russianMark = Regex("^(russian|rus|русский|русская|русское)\\s*", RegexOption.IGNORE_CASE)
     private val regional = setOf("Rock", "Pop", "Hip-Hop")
@@ -202,10 +229,24 @@ internal object GenreGrouping {
                 .firstOrNull { it != name && (sizes[it] ?: 0) >= minGroup } ?: name
         }
 
+        fun written(e: GenreEvidence) = e.file.ifEmpty { e.detailed }.filterNot { Genres.squash(it) == NOT_A_GENRE }
+
+        val writtenSizes = evidence.filter { it.id !in picked }.flatMap { written(it) }.groupingBy { it }.eachCount()
+
+        // Редкий жанр из файла вливается в свою группу, если она в библиотеке есть.
+        fun foldWritten(name: String): String {
+            if ((writtenSizes[name] ?: 0) >= minGroup) return name
+
+            val group = groupOf(name) ?: return name
+            val folded = fold(if (level == GenreLevel.BROAD) broadByName[group] ?: group else group)
+
+            return if ((sizes[folded] ?: 0) >= minGroup) folded else name
+        }
+
         evidence.forEach { e ->
             val names = picked[e.id]?.map(::fold)?.distinct()
-                // Жанр не определён: остаётся то, что записано в файле.
-                ?: e.file.ifEmpty { e.detailed }.filterNot { Genres.squash(it) == NOT_A_GENRE }
+                // Жанр не определён: остаётся записанное в файле.
+                ?: written(e).map(::foldWritten).distinct()
 
             if (names.isNotEmpty()) {
                 primary[e.id] = names.first()

@@ -371,15 +371,6 @@ internal fun OnlineCoversSettings(vm: NocturneViewModel) {
     val liveStatus = active?.progress?.getString(OnlineCoversWorker.PROGRESS_STATUS)
 
     DataCard {
-        androidx.compose.runtime.key(version) {
-            SourceToggle(
-                title = "Загружать только по Wi-Fi",
-                subtitle = "Для треков без обложки в файле: Cover Art Archive через MusicBrainz",
-                checked = OnlineCovers.wifiOnly(context),
-                onChange = { OnlineCovers.setWifiOnly(context, it); version++ }
-            )
-        }
-
         val status = liveStatus ?: OnlineCovers.lastStatus(context)
         if (status != null) {
             Text(status, color = NocturneColors.SecondaryText, fontSize = 12.sp)

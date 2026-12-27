@@ -48,7 +48,11 @@ internal fun ColumnScope.SecondaryScreens(vm: NocturneViewModel) {
                         playbackPreferences.edit().putBoolean("smart_mix", enabled).apply()
                     },
                     onOpenPersonalization = { showPersonalization = true },
-                    onOpenMetadataFix = { showMetadataFix = true },
+                    onOpenMetadataFix = {
+                        editorFromSettings = true
+                        libraryManagerPage = "editor"
+                        showLibraryManager = true
+                    },
                     onOpenLibraryManager = { showLibraryManager = true },
                     vm = vm,
                     shuffleMode = shuffleMode,

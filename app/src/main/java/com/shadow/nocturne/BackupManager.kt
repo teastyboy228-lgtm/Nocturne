@@ -48,6 +48,7 @@ internal object BackupManager {
         "nocturne_ui",
         "nocturne_playback_options",
         "nocturne_haptics",
+        "nocturne_auto_tasks",
         "nocturne_library",
         "ratings",
         "nocturne_chosen_genres",

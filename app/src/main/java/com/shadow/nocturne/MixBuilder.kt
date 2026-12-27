@@ -52,13 +52,15 @@ internal object MixBuilder {
         mode: ShuffleMode?,
         random: Random = Random.Default,
         weightOf: ((T) -> Double)? = null,
-        artistOf: ((T) -> String)? = null
+        artistOf: ((T) -> String)? = null,
+        albumOf: ((T) -> String)? = null,
+        jumpOf: ((T, T) -> Int)? = null
     ): List<T> {
         if (mode == null) return items.shuffled(random)
 
         val ordered = SmartShuffle.order(items, playsOf, isFavorite, mode, random, weightOf)
 
-        return if (artistOf == null) ordered else SmartShuffle.spaceArtists(ordered, artistOf)
+        return if (artistOf == null) ordered else SmartShuffle.spaceArtists(ordered, artistOf, albumOf = albumOf, jumpOf = jumpOf)
     }
 
     /** Чисто случайный набор без повторов. */

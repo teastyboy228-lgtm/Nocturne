@@ -5,6 +5,7 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
@@ -51,8 +52,7 @@ private enum class MetaFilter(val title: String) {
  * (по имени файла, названию и папкам), и применяет только отмеченное. Теги файлов не меняются.
  */
 @Composable
-internal fun MetadataFixOverlay(vm: NocturneViewModel) {
-    if (!vm.showMetadataFix) return
+internal fun ColumnScope.MetadataFixContent(vm: NocturneViewModel) {
 
     val scope = rememberCoroutineScope()
     var filter by remember { mutableStateOf(MetaFilter.All) }
@@ -79,36 +79,19 @@ internal fun MetadataFixOverlay(vm: NocturneViewModel) {
 
     Column(
         modifier = Modifier
-            .fillMaxSize()
-            .systemBarsPadding()
-            .padding(horizontal = 20.dp, vertical = 12.dp),
+            .weight(1f)
+            .fillMaxWidth(),
         verticalArrangement = Arrangement.spacedBy(12.dp)
     ) {
-        Row(verticalAlignment = Alignment.CenterVertically) {
-            Box(
-                modifier = Modifier
-                    .size(40.dp)
-                    .clip(CircleShape)
-                    .background(NocturneColors.PanelRaised)
-                    .clickable { vm.showMetadataFix = false },
-                contentAlignment = Alignment.Center
-            ) {
-                Icon(Icons.AutoMirrored.Filled.ArrowBack, "Назад", tint = MainText)
-            }
-
-            Column(modifier = Modifier.weight(1f).padding(start = 14.dp)) {
-                Text("Метаданные", color = MainText, fontSize = 24.sp, fontWeight = FontWeight.Bold)
-                Text(
-                    text = when {
-                        suggestions == null -> "Анализирую библиотеку…"
-                        suggestions.isEmpty() -> "Всё заполнено, предложений нет"
-                        else -> "Предложений: ${suggestions.size} · отмечено: ${selected.size}"
-                    },
-                    color = SecondaryText,
-                    fontSize = 12.sp
-                )
-            }
-        }
+        Text(
+            text = when {
+                suggestions == null -> "Анализирую библиотеку…"
+                suggestions.isEmpty() -> "Всё заполнено, предложений нет"
+                else -> "Предложений: ${suggestions.size} · отмечено: ${selected.size}"
+            },
+            color = SecondaryText,
+            fontSize = 12.sp
+        )
 
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             MetaFilter.values().forEach { item ->

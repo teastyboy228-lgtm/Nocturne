@@ -52,18 +52,6 @@ internal fun LyricsSourcesSettings(vm: NocturneViewModel) {
                 )
             }
 
-            SourceToggle(
-                title = "Искать текст автоматически",
-                subtitle = "Когда на странице «Текст» у трека нет текста. Не чаще раза в 30 дней для одного трека",
-                checked = LyricsSourceSettings.autoFetch(context),
-                onChange = { LyricsSourceSettings.setAutoFetch(context, it); version++ }
-            )
-            SourceToggle(
-                title = "Автозагрузка только по Wi-Fi",
-                subtitle = "Относится и к загрузке для всей библиотеки",
-                checked = LyricsSourceSettings.wifiOnly(context),
-                onChange = { LyricsSourceSettings.setWifiOnly(context, it); version++ }
-            )
         }
 
         val status = liveStatus ?: LyricsBulk.lastStatus(context)

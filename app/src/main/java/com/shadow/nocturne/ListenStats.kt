@@ -96,13 +96,13 @@ object ListenStats {
     ) { Row(it.getLong(0), it.getLong(1), it.getInt(2), it.getInt(3)) }
 
     /** Сводка по треку для умного перемешивания: дослушивания, пропуски, последнее время, прослушивания в этот час. */
-    class Signal(val trackId: Long, val plays: Int, val skips: Int, val lastMs: Long, val sameHour: Int)
+    class Signal(val trackId: Long, val plays: Int, val skips: Int, val lastMs: Long, val sameHour: Int, val recentSkips: Int)
 
-    fun signals(c: Context, from: Long, hour: Int): List<Signal> = query(
+    fun signals(c: Context, from: Long, hour: Int, recentFrom: Long): List<Signal> = query(
         c, "SELECT track_id, SUM(played), SUM(skipped), MAX(time_ms), SUM(CASE WHEN played = 1 AND " +
             "((CAST(strftime('%H', time_ms / 1000, 'unixepoch', 'localtime') AS INTEGER) - $hour + 26) % 24) <= 4 " +
-            "THEN 1 ELSE 0 END) FROM events WHERE time_ms >= ? GROUP BY track_id", from
-    ) { Signal(it.getLong(0), it.getInt(1), it.getInt(2), it.getLong(3), it.getInt(4)) }
+            "THEN 1 ELSE 0 END), SUM(CASE WHEN time_ms >= $recentFrom THEN skipped ELSE 0 END) FROM events WHERE time_ms >= ? GROUP BY track_id", from
+    ) { Signal(it.getLong(0), it.getInt(1), it.getInt(2), it.getLong(3), it.getInt(4), it.getInt(5)) }
 
     fun topHours(c: Context, from: Long): List<Int> = query(
         c, "SELECT CAST(strftime('%H', time_ms / 1000, 'unixepoch', 'localtime') AS INTEGER) h FROM events WHERE time_ms >= ? GROUP BY h ORDER BY SUM(listened_ms) DESC LIMIT 3", from

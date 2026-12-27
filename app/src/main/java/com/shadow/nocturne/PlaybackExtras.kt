@@ -107,6 +107,10 @@ object ShakeExtend {
     private var manager: SensorManager? = null
     private var listener: SensorEventListener? = null
 
+    // Одно встряхивание даёт десятки замеров подряд: без паузы таймер рос бы на часы.
+    private const val COOLDOWN_MS = 3_000L
+    private var lastShakeAt = 0L
+
     fun start(c: Context, onShake: () -> Unit) {
         stop()
         val sensors = c.getSystemService(SensorManager::class.java) ?: return
@@ -116,7 +120,15 @@ object ShakeExtend {
                 if (PlaybackOptions.sleepEndsAt <= SystemClock.elapsedRealtime()) return stop()
                 val (x, y, z) = e.values
                 // Около 2.5 g: обычное движение в кармане или руке сюда не доходит.
-                if (x * x + y * y + z * z > 600f) onShake()
+                if (x * x + y * y + z * z <= 600f) return
+
+                val now = SystemClock.elapsedRealtime()
+
+                if (now - lastShakeAt < COOLDOWN_MS) return
+
+                lastShakeAt = now
+                Haptics.click()
+                onShake()
             }
 
             override fun onAccuracyChanged(sensor: Sensor?, accuracy: Int) {}

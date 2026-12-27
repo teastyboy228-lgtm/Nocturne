@@ -82,7 +82,12 @@ internal fun CrossfadeController.startShadow(
     player.repeatMode = Player.REPEAT_MODE_OFF
     player.shuffleModeEnabled = false
     player.pauseAtEndOfMediaItems = false
-    player.setMediaItem(next, 0L)
+    ghostStartMs = if (PlaybackOptions.crossfadeAuto || PlaybackOptions.skipSilence) {
+        TrackEdgeStore.get(context, next.mediaId)?.leadMs ?: 0L
+    } else {
+        0L
+    }
+    player.setMediaItem(next, ghostStartMs)
     player.playWhenReady = false
     player.prepare()
 

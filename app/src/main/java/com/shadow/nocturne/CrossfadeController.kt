@@ -127,6 +127,9 @@ internal class CrossfadeController(
     internal var shadowKey: String? = null
     internal var shadowNextId: String? = null
     internal var shadowStartedAt = 0L
+
+    // С какой позиции второй плеер начал следующий трек (пропущенная тишина в начале).
+    internal var ghostStartMs = 0L
     internal var triggerCrossedAt = 0L
     internal var ghostRgVolume = 1f
     internal var expectedNextId: String? = null
@@ -281,6 +284,10 @@ internal class CrossfadeController(
 
         requestTailScan(current, duration)
 
+        if (PlaybackOptions.crossfadeAuto) {
+            TrackEdgeStore.request(context, current.mediaId, current.localConfiguration?.uri)
+        }
+
         val nextIndex = main.nextMediaItemIndex
 
         if (nextIndex == C.INDEX_UNSET ||
@@ -306,10 +313,20 @@ internal class CrossfadeController(
         }
 
         val speed = main.playbackParameters.speed
-        val configuredMs = (PlaybackOptions.crossfadeSeconds * 1000f).toLong()
+        var configuredMs = (PlaybackOptions.crossfadeSeconds * 1000f).toLong()
+        var outgoingEdges: TrackEdges? = null
+
+        // Умный переход: тишина в конце не считается частью трека, длина наложения зависит от краёв треков.
+        if (PlaybackOptions.crossfadeAuto) {
+            TrackEdgeStore.request(context, next.mediaId, next.localConfiguration?.uri)
+            outgoingEdges = TrackEdgeStore.get(context, current.mediaId)
+            configuredMs = TrackEdgesMath.smartFadeMs(
+                configuredMs, outgoingEdges, TrackEdgeStore.get(context, next.mediaId)
+            )
+        }
 
         // Длительность с поправкой на выученный «хвост»: см. TrackTails.
-        val tailMs = TrackTails.get(current.mediaId)
+        val tailMs = maxOf(TrackTails.get(current.mediaId), outgoingEdges?.endSilenceMs ?: 0L)
         val effectiveDuration = (duration - tailMs).coerceAtLeast(duration / 2)
         val fadeMs = CrossfadeMath.effectiveFadeMs(configuredMs, effectiveDuration)
 
@@ -324,7 +341,7 @@ internal class CrossfadeController(
         val remaining = effectiveDuration - position
 
         nearEnd = remaining <= NEAR_END_MS
-        val safety = CrossfadeMath.safetyMs(TrackTails.isKnown(current.mediaId))
+        val safety = CrossfadeMath.safetyMs(TrackTails.isKnown(current.mediaId) || outgoingEdges != null)
         val trigger = CrossfadeMath.triggerRemainingMs(fadeMs, speed) + safety
         val shadowAhead = CrossfadeMath.PREPARE_AHEAD_MS + QUEUE_COPY_AHEAD_MS
 
@@ -367,7 +384,7 @@ internal class CrossfadeController(
         val nextDuration = player.duration
 
         if (player.playbackState == Player.STATE_READY && nextDuration != C.TIME_UNSET &&
-            nextDuration < fadeMs + CrossfadeMath.MIN_NEXT_TAIL_MS
+            nextDuration - ghostStartMs < fadeMs + CrossfadeMath.MIN_NEXT_TAIL_MS
         ) {
             skip(key, "следующий трек слишком короткий: $nextDuration мс")
             return 2_000L

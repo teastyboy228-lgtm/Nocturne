@@ -3,8 +3,6 @@ package com.shadow.nocturne
 import androidx.compose.material.icons.filled.KeyboardArrowDown
 import androidx.compose.material.icons.filled.KeyboardArrowUp
 import androidx.compose.runtime.saveable.rememberSaveable
-import androidx.compose.ui.semantics.Role
-import androidx.compose.foundation.selection.selectable
 import androidx.compose.material3.TextButton
 import com.shadow.nocturne.ui.theme.NocturnePalette
 import androidx.compose.runtime.remember
@@ -31,6 +29,13 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Autorenew
+import androidx.compose.material.icons.filled.Backup
+import androidx.compose.material.icons.filled.Info
+import androidx.compose.material.icons.filled.LibraryMusic
+import androidx.compose.material.icons.filled.Palette
+import androidx.compose.material.icons.filled.PlayArrow
+import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.material.icons.filled.ExpandMore
 import androidx.compose.material.icons.filled.ExpandLess
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
@@ -48,7 +53,6 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.shadow.nocturne.ui.theme.AppTheme
 import com.shadow.nocturne.ui.theme.NocturneColors
-import com.shadow.nocturne.ui.theme.NocturneThemeState
 import com.shadow.nocturne.ui.theme.accentBackground
 import com.shadow.nocturne.ui.theme.softAccentBrush
 import com.shadow.nocturne.ui.theme.cardShape
@@ -69,13 +73,14 @@ internal fun SettingsScreen(
 ) {
     val context = LocalContext.current
     var modeListOpen by remember { mutableStateOf(false) }
-    var tab by androidx.compose.runtime.saveable.rememberSaveable { mutableStateOf(0) }
+    // Открытый раздел; пустая строка — список разделов. Системную «Назад» обрабатывает NocturneApp.
+    val page = vm?.settingsPage.orEmpty()
     var whatsNewOpen by remember { mutableStateOf(false) }
     if (whatsNewOpen) WhatsNewDialog { whatsNewOpen = false }
 
     Column(
         modifier = modifier
-            .verticalScroll(remember(tab) { androidx.compose.foundation.ScrollState(0) })
+            .verticalScroll(remember(page) { androidx.compose.foundation.ScrollState(0) })
             .padding(horizontal = 20.dp, vertical = 12.dp),
         verticalArrangement = Arrangement.spacedBy(14.dp)
     ) {
@@ -85,7 +90,7 @@ internal fun SettingsScreen(
                     .size(40.dp)
                     .clip(CircleShape)
                     .background(NocturneColors.PanelRaised)
-                    .clickable(onClick = onBack),
+                    .clickable { if (page.isEmpty()) onBack() else vm?.settingsPage = "" },
                 contentAlignment = Alignment.Center
             ) {
                 Icon(
@@ -100,12 +105,12 @@ internal fun SettingsScreen(
 
             Column {
                 Text(
-                    text = "Настройки",
+                    text = SETTINGS_PAGES.firstOrNull { it.id == page }?.title ?: "Настройки",
                     color = NocturneColors.MainText,
                     fontSize = 24.sp,
                     fontWeight = FontWeight.Bold
                 )
-                Text(
+                if (page.isEmpty()) Text(
                     text = "Версия " + appVersion(context),
                     color = NocturneColors.SecondaryText,
                     fontSize = 12.sp
@@ -113,36 +118,20 @@ internal fun SettingsScreen(
             }
         }
 
-        Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-            listOf("Общие", "Музыка", "Звук", "Данные").forEachIndexed { index, label ->
-                Box(
-                    modifier = Modifier
-                        .weight(1f)
-                        .height(48.dp)
-                        .clip(cardShape(14))
-                        .background(if (tab == index) NocturneColors.PurpleSurface else NocturneColors.PanelRaised)
-                        .selectable(selected = tab == index, role = Role.Tab) { tab = index },
-                    contentAlignment = Alignment.Center
-                ) {
-                    Text(
-                        label,
-                        color = if (tab == index) NocturneColors.Purple else NocturneColors.SecondaryText,
-                        fontSize = 14.sp,
-                        maxLines = 1
-                    )
+        if (page.isEmpty()) {
+            Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                SETTINGS_PAGES.forEach { entry ->
+                    SettingsPageRow(entry) {
+                        // В разделе «Оформление» всего один экран, поэтому он открывается сразу.
+                        if (entry.id == "look") onOpenPersonalization() else vm?.settingsPage = entry.id
+                    }
                 }
             }
         }
 
-        if (tab == 0) TextButton(onClick = { whatsNewOpen = true }) {
-            Text("Что нового в этой версии", color = NocturneColors.Purple)
-        }
+        if (page == "about") WhatsNewCard(onClick = { whatsNewOpen = true })
 
-        if (tab == 0) SettingsSection(title = "ПЕРСОНАЛИЗАЦИЯ") {
-            PersonalizationEntry(onClick = onOpenPersonalization)
-        }
-
-        if (tab == 1) SettingsSection(title = "БИБЛИОТЕКА") {
+        if (page == "library") SettingsSection(title = "МЕДИАТЕКА") {
           Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
             Row(
                 modifier = Modifier
@@ -179,13 +168,13 @@ internal fun SettingsScreen(
             ) {
                 Column(modifier = Modifier.weight(1f)) {
                     Text(
-                        text = "Заполнить метаданные",
+                        text = "Редактор тегов",
                         color = NocturneColors.MainText,
                         fontSize = 14.sp,
                         fontWeight = FontWeight.Medium
                     )
                     Text(
-                        text = "Найти треки без исполнителя, альбома и с «мусором» в названии",
+                        text = "Правка, предложения, жанры и обложки из интернета",
                         color = NocturneColors.SecondaryText,
                         fontSize = 12.sp
                     )
@@ -194,7 +183,7 @@ internal fun SettingsScreen(
           }
         }
 
-        if (tab == 2) SettingsSection(title = "ВОСПРОИЗВЕДЕНИЕ") {
+        if (page == "playback") SettingsSection(title = "ПЕРЕМЕШИВАНИЕ") {
           Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
             Row(
                 modifier = Modifier
@@ -321,37 +310,38 @@ internal fun SettingsScreen(
                             )
                         }
                     }
+
+                    if (vm != null) ToggleRow(
+                        title = "Плавные переходы между жанрами",
+                        subtitle = "Без скачков вроде «метал → эмбиент»",
+                        checked = PlaybackOptions.smoothGenres,
+                        onChange = {
+                            Haptics.click()
+                            PlaybackOptions.smoothGenres = it
+                            commitPlayback(vm)
+                        }
+                    )
                 }
             }
           }
         }
 
         if (vm != null) {
-            if (tab == 1) SettingsSection(title = "ТЕКСТЫ ПЕСЕН", collapsible = true) {
+            if (page == "library") SettingsSection(title = "ТЕКСТЫ ПЕСЕН", collapsible = true) {
                 Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
                     LyricsFolderSettings(vm)
                     LyricsSourcesSettings(vm)
                 }
             }
-            if (tab == 1) SettingsSection(title = "ЖАНРЫ", collapsible = true) {
-                Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                    DataCard { OnlineGenreSettings(vm) }
-                    DiscogsSettings()
-                    LastFmSettings()
-                }
-            }
-            if (tab == 1) SettingsSection(title = "ОБЛОЖКИ", collapsible = true) {
-                OnlineCoversSettings(vm)
-            }
-            if (tab == 3) SettingsSection(title = "РЕЗЕРВНАЯ КОПИЯ") { BackupSettings(vm) }
-            if (tab == 2) SettingsSection(title = "ПРОФИЛИ УСТРОЙСТВ") { OutputProfilesSettings(vm) }
-            if (tab == 2) SettingsSection(title = "КРОССФЕЙД") { CrossfadeSettings(vm) }
-            if (tab == 2) SettingsSection(title = "ВЫРАВНИВАНИЕ ГРОМКОСТИ") { ReplayGainSettings(vm) }
-            if (tab == 0) SettingsSection(title = "ТАКТИЛЬНЫЙ ОТКЛИК") { HapticsSettings(vm) }
+            if (page == "backup") BackupSettings(vm)
+            if (page == "playback") SettingsSection(title = "ПРОФИЛИ УСТРОЙСТВ") { OutputProfilesSettings(vm) }
+            if (page == "playback") SettingsSection(title = "КРОССФЕЙД") { CrossfadeSettings(vm) }
+            if (page == "playback") SettingsSection(title = "ВЫРАВНИВАНИЕ ГРОМКОСТИ") { ReplayGainSettings(vm) }
+            if (page == "auto") AutoSettings(vm)
         }
 
 
-        if (DiagFeature.ENABLED && tab == 3) SettingsSection(title = "ДИАГНОСТИКА") {
+        if (DiagFeature.ENABLED && page == "about") SettingsSection(title = "ДИАГНОСТИКА") {
             val shape = cardShape(18)
 
             Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
@@ -444,6 +434,43 @@ internal fun SettingsScreen(
         }
 
         Spacer(Modifier.height(8.dp))
+    }
+}
+
+private class SettingsPage(val id: String, val title: String, val summary: String, val icon: ImageVector)
+
+private val SETTINGS_PAGES = listOf(
+    SettingsPage("look", "Оформление", "Темы, акценты, шрифты, текст песни", Icons.Default.Palette),
+    SettingsPage("playback", "Воспроизведение", "Перемешивание, кроссфейд, громкость, устройства", Icons.Default.PlayArrow),
+    SettingsPage("library", "Библиотека", "Папки, дубликаты, редактор тегов, тексты", Icons.Default.LibraryMusic),
+    SettingsPage("auto", "Автоматизация", "Жанры, тексты, обложки и копии в фоне", Icons.Default.Autorenew),
+    SettingsPage("backup", "Резервная копия", "Сохранить и восстановить", Icons.Default.Backup),
+    SettingsPage("about", "О приложении", "Что нового в этой версии", Icons.Default.Info)
+)
+
+@Composable
+private fun SettingsPageRow(page: SettingsPage, onClick: () -> Unit) {
+    Row(
+        modifier = Modifier
+            .fillMaxWidth()
+            .clip(cardShape(18))
+            .background(NocturneColors.PanelRaised)
+            .clickable(onClick = onClick)
+            .padding(horizontal = 16.dp, vertical = 14.dp),
+        verticalAlignment = Alignment.CenterVertically
+    ) {
+        Icon(page.icon, contentDescription = null, tint = NocturneColors.Purple, modifier = Modifier.size(24.dp))
+        Spacer(Modifier.width(14.dp))
+        Column(modifier = Modifier.weight(1f)) {
+            Text(page.title, color = NocturneColors.MainText, fontSize = 16.sp, fontWeight = FontWeight.SemiBold)
+            Text(page.summary, color = NocturneColors.SecondaryText, fontSize = 12.sp)
+        }
+        Icon(
+            imageVector = Icons.AutoMirrored.Filled.KeyboardArrowRight,
+            contentDescription = null,
+            tint = NocturneColors.SecondaryText,
+            modifier = Modifier.size(22.dp)
+        )
     }
 }
 
@@ -627,52 +654,5 @@ internal fun ThemePreview(palette: NocturnePalette, modifier: Modifier = Modifie
                     .background(palette.panelHigh)
             )
         }
-    }
-}
-
-/** Строка настроек: текущая тема и вход в «Маркет» персонализации. */
-@Composable
-private fun PersonalizationEntry(onClick: () -> Unit) {
-    val theme = NocturneThemeState.theme
-    val shape = cardShape(14)
-
-    Row(
-        modifier = Modifier
-            .fillMaxWidth()
-            .clip(shape)
-            .background(NocturneColors.PanelRaised)
-            .clickable(onClick = onClick)
-            .padding(12.dp),
-        verticalAlignment = Alignment.CenterVertically
-    ) {
-        ThemePreview(
-            palette = theme.palette,
-            modifier = Modifier
-                .width(84.dp)
-                .height(64.dp)
-        )
-
-        Spacer(Modifier.width(14.dp))
-
-        Column(modifier = Modifier.weight(1f)) {
-            Text(
-                text = "Тема: ${theme.title}",
-                color = NocturneColors.MainText,
-                fontSize = 14.sp,
-                fontWeight = FontWeight.SemiBold
-            )
-            Text(
-                text = "Маркет: темы, акценты, шрифты, текст песни",
-                color = NocturneColors.SecondaryText,
-                fontSize = 12.sp
-            )
-        }
-
-        Icon(
-            imageVector = Icons.AutoMirrored.Filled.KeyboardArrowRight,
-            contentDescription = null,
-            tint = NocturneColors.SecondaryText,
-            modifier = Modifier.size(22.dp)
-        )
     }
 }

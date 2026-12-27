@@ -61,6 +61,12 @@ internal object PlaybackOptions {
     // Не накладывать подряд идущие треки одного альбома (альбомы без пауз остаются цельными).
     var crossfadeSkipSameAlbum by mutableStateOf(true)
 
+    // Умный переход: учитывать тишину, затухание и резкий старт треков.
+    var crossfadeAuto by mutableStateOf(true)
+
+    // Умное перемешивание избегает резких скачков между жанрами.
+    var smoothGenres by mutableStateOf(false)
+
     // ---- Выравнивание громкости, ReplayGain (см. ReplayGainEngine) ----
     // 0 — выключено, 1 — по трекам, 2 — по альбомам.
     var rgMode by mutableIntStateOf(0)
@@ -100,6 +106,8 @@ internal object PlaybackOptions {
         crossfadeEnabled = prefs.getBoolean("crossfade_enabled", false)
         crossfadeSeconds = prefs.getFloat("crossfade_seconds", 5f).coerceIn(1f, 12f)
         crossfadeSkipSameAlbum = prefs.getBoolean("crossfade_skip_album", true)
+        crossfadeAuto = prefs.getBoolean("crossfade_auto", true)
+        smoothGenres = prefs.getBoolean("smooth_genres", false)
         rgMode = prefs.getInt("rg_mode", 0).coerceIn(0, 2)
         rgPreampDb = prefs.getFloat("rg_preamp", 0f).coerceIn(-6f, 6f)
         rgFallbackDb = prefs.getFloat("rg_fallback", -6f).coerceIn(-12f, 0f)
@@ -129,6 +137,8 @@ internal object PlaybackOptions {
             .putBoolean("crossfade_enabled", crossfadeEnabled)
             .putFloat("crossfade_seconds", crossfadeSeconds)
             .putBoolean("crossfade_skip_album", crossfadeSkipSameAlbum)
+            .putBoolean("crossfade_auto", crossfadeAuto)
+            .putBoolean("smooth_genres", smoothGenres)
             .putInt("rg_mode", rgMode)
             .putFloat("rg_preamp", rgPreampDb)
             .putFloat("rg_fallback", rgFallbackDb)

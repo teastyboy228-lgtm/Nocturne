@@ -21,6 +21,7 @@ import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.mutableLongStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
@@ -57,6 +58,16 @@ internal fun PlaybackOptionsSheet(vm: NocturneViewModel) {
         while (PlaybackOptions.sleepEndsAt > 0L) {
             now = SystemClock.elapsedRealtime()
             kotlinx.coroutines.delay(15_000L)
+        }
+    }
+
+    var customSleep by remember { mutableStateOf(false) }
+
+    if (customSleep) {
+        SleepTimeDialog(onDismiss = { customSleep = false }) { minutes ->
+            customSleep = false
+            now = SystemClock.elapsedRealtime()
+            vm.nocturnePlayer.setSleepTimer(minutes)
         }
     }
 
@@ -112,6 +123,7 @@ internal fun PlaybackOptionsSheet(vm: NocturneViewModel) {
                             vm.nocturnePlayer.setSleepTimer(minutes)
                         }
                     }
+                    OptionChip(label = "Своё время", selected = false) { customSleep = true }
                     OptionChip(
                         label = "До конца песни",
                         selected = PlaybackOptions.sleepAfterTrack
@@ -148,14 +160,6 @@ internal fun PlaybackOptionsSheet(vm: NocturneViewModel) {
             OptionsCard {
             // ---- Наушники ----
             val context = androidx.compose.ui.platform.LocalContext.current
-            var autoResume by androidx.compose.runtime.remember {
-                androidx.compose.runtime.mutableStateOf(AutoResume.isEnabled(context))
-            }
-            ToggleRow(title = "Продолжать при подключении наушников", checked = autoResume) {
-                autoResume = it
-                AutoResume.setEnabled(context, it)
-            }
-
             // ---- Пропуск тишины ----
             ToggleRow(
                 title = "Пропускать тишину",

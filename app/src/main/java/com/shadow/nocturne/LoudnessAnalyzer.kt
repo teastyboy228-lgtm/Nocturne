@@ -26,7 +26,7 @@ internal object LoudnessAnalyzer {
      * Программный декодер вперёд аппаратных: у аппаратных на слабых чипах мало экземпляров, и анализ громкости
      * отнимал бы декодер у воспроизведения именно в момент смены трека (провал звука на секунды).
      */
-    private fun createAnalysisDecoder(mime: String): MediaCodec {
+    fun createAnalysisDecoder(mime: String): MediaCodec {
         val software = try {
             android.media.MediaCodecList(android.media.MediaCodecList.REGULAR_CODECS).codecInfos.firstOrNull {
                 !it.isEncoder && it.isSoftwareOnly && it.supportedTypes.any { type -> type.equals(mime, ignoreCase = true) }

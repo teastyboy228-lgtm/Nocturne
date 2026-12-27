@@ -23,7 +23,11 @@ internal fun NocturneViewModel.smartShuffle(tracks: List<AudioTrack>): List<Audi
         { track -> track.id.toString() in favorites },
         activeShuffleMode,
         weightOf = { track -> weights[track.id] ?: 1.0 },
-        artistOf = { track -> track.artist.lowercase() }
+        artistOf = { track -> track.artist.lowercase() },
+        albumOf = { track -> if (isUnknownTag(track.album)) "" else track.album },
+        jumpOf = if (!PlaybackOptions.smoothGenres) null else genreByTrackId.let { genres ->
+            { a: AudioTrack, b: AudioTrack -> GenreGrouping.jump(genres[a.id], genres[b.id]) }
+        }
     )
 }
 

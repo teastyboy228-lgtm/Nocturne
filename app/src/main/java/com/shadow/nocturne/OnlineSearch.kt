@@ -78,11 +78,13 @@ internal object OnlineSearch {
                     val otherTitle = item.optString("trackName")
                     val otherArtist = item.optString("artistName")
                     val ms = item.optLong("trackTimeMillis")
+                    // Альбом и год оригинала ремиксу или каверу не подходят.
+                    val same = OnlineMatch.sameVersion(title, otherTitle)
                     val candidate = OnlineCandidate(
                         title = otherTitle,
                         artist = otherArtist,
-                        album = item.optString("collectionName"),
-                        year = item.optString("releaseDate").take(4),
+                        album = if (same) item.optString("collectionName") else "",
+                        year = if (same) item.optString("releaseDate").take(4) else "",
                         genre = item.optString("primaryGenreName"),
                         durationMs = ms,
                         score = (OnlineMatch.score(title, artist, track.duration, otherTitle, otherArtist, ms) +

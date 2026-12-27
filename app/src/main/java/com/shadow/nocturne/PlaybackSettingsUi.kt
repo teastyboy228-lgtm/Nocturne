@@ -27,7 +27,7 @@ import com.shadow.nocturne.ui.theme.cardShape
  * настроек. Изменения сразу сохраняются и отправляются сервису воспроизведения.
  */
 
-private fun commitPlayback(vm: NocturneViewModel) {
+internal fun commitPlayback(vm: NocturneViewModel) {
     PlaybackOptions.save(vm.context)
     vm.nocturnePlayer.applyPlaybackOptions()
 }
@@ -46,7 +46,7 @@ private fun SettingsCard(content: @Composable ColumnScope.() -> Unit) {
 }
 
 @Composable
-private fun ToggleRow(title: String, subtitle: String?, checked: Boolean, onChange: (Boolean) -> Unit) {
+internal fun ToggleRow(title: String, subtitle: String?, checked: Boolean, onChange: (Boolean) -> Unit) {
     Row(
         modifier = Modifier.fillMaxWidth().clickable { onChange(!checked) },
         verticalAlignment = Alignment.CenterVertically
@@ -114,6 +114,17 @@ internal fun CrossfadeSettings(vm: NocturneViewModel) {
                 steps = (CrossfadeMath.MAX_SECONDS - CrossfadeMath.MIN_SECONDS).toInt() - 1,
                 onChange = { PlaybackOptions.crossfadeSeconds = it },
                 onDone = { commitPlayback(vm) }
+            )
+
+            ToggleRow(
+                title = "Умный переход",
+                subtitle = "Пропускает тишину на краях и сам подбирает длину, не больше заданной",
+                checked = PlaybackOptions.crossfadeAuto,
+                onChange = {
+                    Haptics.click()
+                    PlaybackOptions.crossfadeAuto = it
+                    commitPlayback(vm)
+                }
             )
 
             ToggleRow(
@@ -308,43 +319,6 @@ internal fun OutputProfilesSettings(vm: NocturneViewModel) {
                 "Настройки звука относятся к выходу «${OutputProfiles.route.title}».",
                 "Скорость, пропуск тишины и таймер сна общие. Новый выход начинает с текущих настроек. " +
                     "«Сбросить» возвращает выход к общим настройкам."
-            )
-        }
-    }
-}
-
-@Composable
-internal fun HapticsSettings(vm: NocturneViewModel) {
-    SettingsCard {
-        ToggleRow(
-            title = "Тактильный отклик",
-            subtitle = "Лёгкая вибрация при нажатиях, выборе треков и прокрутке по буквам",
-            checked = Haptics.enabled,
-            onChange = {
-                Haptics.enabled = it
-                Haptics.save(vm.context)
-
-                if (it) Haptics.click()
-            }
-        )
-
-        if (Haptics.enabled) {
-            Text("Сила отклика", color = MainText, fontSize = 14.sp, fontWeight = FontWeight.Medium)
-            SegmentedChoice(
-                options = listOf("Слабая", "Средняя", "Сильная"),
-                selectedIndex = Haptics.strength,
-                onSelect = {
-                    Haptics.strength = it
-                    Haptics.save(vm.context)
-                    Haptics.perform(HapticKind.CLICK)
-                }
-            )
-
-            Spacer(Modifier.height(0.dp))
-            Text(
-                "Отклик подчиняется системной настройке «Вибрация при касании».",
-                color = SecondaryText, fontSize = 12.sp,
-                modifier = Modifier.padding(top = 2.dp)
             )
         }
     }

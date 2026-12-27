@@ -137,25 +137,53 @@ internal object SmartShuffle {
         weightOf: ((T) -> Double)? = null
     ): List<T> = compose(split(items, playsOf, isFavorite, random, weightOf), mode, items.size, random)
 
-    /** Разводит треки одного исполнителя: не ближе [gap] позиций, если в пределах [lookahead] есть замена. */
-    fun <T> spaceArtists(items: List<T>, artistOf: (T) -> String, gap: Int = 3, lookahead: Int = 12): List<T> {
+    /**
+     * Разводит треки одного исполнителя и альбома: не ближе [gap] позиций, если в пределах [lookahead]
+     * есть замена. Исполнитель важнее: когда обоим условиям не угодить, соблюдается только он.
+     * С [jumpOf] из подходящих берётся самый близкий по жанру к предыдущему; ни один трек не откладывается
+     * дольше [lookahead] раз, поэтому пропорция любимых и новых почти не меняется.
+     */
+    fun <T> spaceArtists(
+        items: List<T>,
+        artistOf: (T) -> String,
+        gap: Int = 3,
+        lookahead: Int = 12,
+        albumOf: ((T) -> String)? = null,
+        jumpOf: ((T, T) -> Int)? = null
+    ): List<T> {
         val rest = ArrayList(items)
         val result = ArrayList<T>(items.size)
-        val recent = ArrayDeque<String>()
+        val recentArtists = ArrayDeque<String>()
+        val recentAlbums = ArrayDeque<String>()
         var head = 0
+        // Сколько раз подряд самый ранний из оставшихся трек пропустили вперёд.
+        var waited = 0
+
+        fun artist(item: T) = ArtistNames.primary(artistOf(item))
+        fun album(item: T) = albumOf?.invoke(item)?.lowercase().orEmpty()
+        fun freeArtist(item: T) = artist(item).let { it.isBlank() || it !in recentArtists }
+        fun freeAlbum(item: T) = album(item).let { it.isBlank() || it !in recentAlbums }
 
         while (head < rest.size) {
-            var pick = head
-            for (i in head until minOf(head + lookahead, rest.size)) {
-                val artist = artistOf(rest[i])
-                if (artist.isBlank() || artist !in recent) { pick = i; break }
+            val window = head until minOf(head + lookahead, rest.size)
+            val free = window.filter { freeArtist(rest[it]) && freeAlbum(rest[it]) }
+                .ifEmpty { window.filter { freeArtist(rest[it]) } }
+            val previous = result.lastOrNull()
+            val pick = when {
+                free.isEmpty() -> head
+                jumpOf == null || previous == null -> free.first()
+                waited >= lookahead && head in free -> head
+                else -> free.minByOrNull { jumpOf(previous, rest[it]) } ?: free.first()
             }
+            waited = if (pick == head) 0 else waited + 1
             val item = rest[pick]
             for (i in pick downTo head + 1) rest[i] = rest[i - 1]
             head++
             result.add(item)
-            recent.addLast(artistOf(item))
-            if (recent.size >= gap) recent.removeFirst()
+            recentArtists.addLast(artist(item))
+            recentAlbums.addLast(album(item))
+            if (recentArtists.size >= gap) recentArtists.removeFirst()
+            if (recentAlbums.size >= gap) recentAlbums.removeFirst()
         }
 
         return result
@@ -181,5 +209,7 @@ internal class ShuffleSource(
     val counts: Map<Long, Int>,
     val favorites: Set<String>,
     val mode: ShuffleMode,
-    val weights: Map<Long, Double> = emptyMap()
+    val weights: Map<Long, Double> = emptyMap(),
+    /** Жанры треков для плавных переходов; пусто — переходы выключены. */
+    val genres: Map<Long, String> = emptyMap()
 )

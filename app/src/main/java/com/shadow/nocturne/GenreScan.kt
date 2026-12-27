@@ -119,7 +119,7 @@ internal object GenreScan {
     }
 
     /** Снимок непроверенных треков (по исполнителям: один запрос к MusicBrainz обслуживает все его треки) и запуск воркера. */
-    fun start(vm: NocturneViewModel, context: Context) {
+    fun start(vm: NocturneViewModel, context: Context, unmetered: Boolean = false) {
         val app = context.applicationContext
         load(app)
         val checked = prefs(app).getStringSet("checked", emptySet()).orEmpty()
@@ -134,7 +134,7 @@ internal object GenreScan {
             status = "Проверка поставлена в очередь"
 
             val request = OneTimeWorkRequestBuilder<GenreScanWorker>()
-                .setConstraints(Constraints.Builder().setRequiredNetworkType(NetworkType.CONNECTED).build())
+                .setConstraints(Constraints.Builder().setRequiredNetworkType(if (unmetered) NetworkType.UNMETERED else NetworkType.CONNECTED).build())
                 // Быстрый запуск, пока приложение на экране; без квоты работа идёт как обычная.
                 .setExpedited(OutOfQuotaPolicy.RUN_AS_NON_EXPEDITED_WORK_REQUEST)
                 .build()
@@ -321,6 +321,21 @@ internal object GenreScan {
         if (!complete && votes.answered == 0 && !itunesAnswered) throw IOException("Источники не отвечают")
 
         return Found(emptyList(), complete)
+    }
+
+    /** Применяет всё, кроме расхождений с тегами файла: их пользователь проверяет сам. */
+    fun applySafe(vm: NocturneViewModel, context: Context) {
+        val app = context.applicationContext
+        load(app)
+        val safe = proposals.filter { it.issue != GenreIssue.CONFLICT }
+        if (safe.isEmpty()) return
+        safe.forEach { OnlineGenres.choose(app, it.id, it.found) }
+        val ids = safe.mapTo(HashSet()) { it.id }
+        proposals = proposals.filterNot { it.id in ids }
+        selected = selected - ids
+        status = "Применено автоматически: ${safe.size}"
+        save(app)
+        OnlineGenres.reload(vm)
     }
 
     fun applySelected(vm: NocturneViewModel, context: Context) {

@@ -264,8 +264,7 @@ internal fun PlaybackService.buildSessionCallback(): MediaLibrarySession.Callbac
             }
 
             if (customCommand.customAction == ACTION_EXTEND_SLEEP) {
-                val leftMs = PlaybackOptions.sleepEndsAt - SystemClock.elapsedRealtime()
-                if (leftMs > 0L) startSleepTimer((leftMs / 60_000L).toInt() + 10)
+                extendSleepTimer(10)
 
                 return Futures.immediateFuture(
                     SessionResult(SessionResult.RESULT_SUCCESS)

@@ -66,4 +66,18 @@ class GenreGroupingTest {
         val tracks = List(5) { e(it.toLong(), "Rock") } + e(9, "Indie")
         assertEquals("Rock", GenreGrouping.apply(tracks, GenreLevel.NORMAL).primaryById[9L])
     }
+
+    @Test
+    fun rareFileGenresJoinTheirGroup() {
+        val rock = (1L..8L).map { GenreEvidence(it, "Band$it", "Song", listOf("Rock"), listOf("Rock")) }
+        val pop = (11L..18L).map { GenreEvidence(it, "Singer$it", "Song", listOf("Pop"), listOf("Pop")) }
+        val rare = listOf(
+            GenreEvidence(30L, "A", "S", emptyList(), listOf("Christian (Rock)"), notFound = true),
+            GenreEvidence(31L, "B", "S", emptyList(), listOf("Современная музыка для взрослых"), notFound = true)
+        )
+        val result = GenreGrouping.apply(rock + pop + rare, GenreLevel.NORMAL)
+
+        assertEquals("Rock", result.primaryById[30L])
+        assertEquals("Pop", result.primaryById[31L])
+    }
 }

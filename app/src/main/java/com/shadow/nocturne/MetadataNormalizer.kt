@@ -43,6 +43,15 @@ internal object ArtistNames {
         return hasUpper && hasLower
     }
 
+    private val featured = Regex("\\s*[(\\[]?\\s*\\b(feat|ft|featuring)\\b\\.?\\s.*$")
+
+    /** Основной исполнитель: «A feat. B» и «A (ft. B)» считаются тем же A. */
+    fun primary(raw: String): String {
+        val full = key(raw)
+
+        return featured.replace(full, "").ifEmpty { full }
+    }
+
     /**
      * Для каждого написания из библиотеки возвращает единое. Побеждает самое частое написание;
      * при равенстве — смешанный регистр («Starset»), затем алфавитный порядок (для стабильности).

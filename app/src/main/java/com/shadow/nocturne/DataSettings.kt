@@ -240,7 +240,6 @@ internal fun BackupSettings(vm: NocturneViewModel) {
             subtitle = "Текущие плейлисты, избранное и настройки будут заменены",
             onClick = { vm.uiActions.importBackup() }
         )
-        AutoBackupSettings()
         Hint(
             "Копию можно перенести на другой телефон.",
             "Треки находятся по названию, исполнителю, длительности и размеру. Обложки плейлистов, фон, папка .lrc " +

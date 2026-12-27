@@ -274,7 +274,10 @@ class NocturneViewModel(application: Application) : AndroidViewModel(application
     init {
         nocturnePlayer.skippedIds = { ListenStats.skippedIds(context) }
         nocturnePlayer.shuffleSource = {
-            activeShuffleMode?.let { ShuffleSource(mostPlayedCounts, favoriteTrackIds, it, shuffleWeights()) }
+            activeShuffleMode?.let { ShuffleSource(
+                mostPlayedCounts, favoriteTrackIds, it, shuffleWeights(),
+                if (PlaybackOptions.smoothGenres) genreByTrackId else emptyMap()
+            ) }
         }
     }
 
@@ -297,6 +300,21 @@ class NocturneViewModel(application: Application) : AndroidViewModel(application
     internal var metadataOverridesLoaded = false
 
     var showMetadataFix by mutableStateOf(false)
+
+    // Редактор тегов открыт прямо из настроек: «Назад» возвращает в них, а не в «Управление библиотекой».
+    var editorFromSettings = false
+
+    // Открытый раздел настроек; пустая строка — список разделов.
+    var settingsPage by mutableStateOf("")
+
+    fun leaveLibraryPage() {
+        libraryManagerPage = "main"
+
+        if (editorFromSettings) {
+            editorFromSettings = false
+            showLibraryManager = false
+        }
+    }
 
     // Предложения последнего сканирования; null — сканирование ещё не запускалось.
     internal var metadataSuggestions by mutableStateOf<List<MetaSuggestion>?>(null)

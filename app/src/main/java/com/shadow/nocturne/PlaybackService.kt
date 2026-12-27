@@ -175,7 +175,7 @@ class PlaybackService : MediaLibraryService() {
     // или приложение закрыто, в отличие от подсчёта в интерфейсе.
     internal val queueLoader = ProgressiveQueueLoader(handler)
 
-    private val playCounts = PlayCountTracker { mediaId -> incrementPlayCount(mediaId) }
+    internal val playCounts = PlayCountTracker { mediaId -> incrementPlayCount(mediaId) }
         .also { it.onFinished = { id, ms, played -> ListenStats.record(applicationContext, id, ms, played) } }
 
     private fun incrementPlayCount(mediaId: String) {
@@ -371,7 +371,10 @@ class PlaybackService : MediaLibraryService() {
             onBoostBlend = { applyEffects() },
             sleepFading = { sleepFadeActive },
             queueLoading = { queueLoader.loading },
-            onPlayersSwapped = { newMain, oldMain -> swapMainPlayer(newMain, oldMain) }
+            onPlayersSwapped = { newMain, oldMain ->
+                swapMainPlayer(newMain, oldMain)
+                EdgeSkip.apply(this)
+            }
         )
 
         // Данные о громкости приходят из фонового потока: применяем их на главном.
@@ -458,6 +461,7 @@ class PlaybackService : MediaLibraryService() {
                 override fun onMediaItemTransition(mediaItem: MediaItem?, reason: Int) {
                     crossfade?.onMainTransition(mediaItem, reason)
                     applyReplayGain(mediaItem, smooth = false)
+                    EdgeSkip.apply(this@PlaybackService)
 
                     // AUTO и REPEAT — трек закончился сам; остальное (пропуск, смена списка) не в счёт.
                     if (reason == Player.MEDIA_ITEM_TRANSITION_REASON_AUTO ||

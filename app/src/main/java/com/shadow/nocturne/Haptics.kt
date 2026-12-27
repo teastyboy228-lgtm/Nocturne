@@ -1,16 +1,13 @@
 package com.shadow.nocturne
 
 import android.content.Context
+import android.media.AudioAttributes
 import android.os.Build
 import android.os.VibrationAttributes
 import android.os.VibrationEffect
 import android.os.Vibrator
 import android.os.VibratorManager
 import android.os.SystemClock
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableIntStateOf
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.setValue
 
 /** Тип отклика: что произошло, а не какой силы вибрация. Силу выбирает настройка. */
 internal enum class HapticKind {
@@ -43,16 +40,11 @@ internal fun hapticLevelFor(kind: HapticKind, strength: Int): HapticLevel {
 }
 
 /**
- * Тактильные отклики. Настройки общие для всего приложения: включение и сила (слабая, средняя, сильная).
- * Использует системные эффекты `VibrationEffect.createPredefined` с типом «касание», поэтому
- * системная настройка «Вибрация при касании» тоже учитывается.
+ * Тактильные отклики. Всегда включены средней силы; отключаются вместе с вибрацией при касании
+ * в настройках телефона.
  */
 internal object Haptics {
-    private const val PREFS = "nocturne_haptics"
     private const val MIN_GAP_MS = 25L
-
-    var enabled by mutableStateOf(true)
-    var strength by mutableIntStateOf(1)
 
     private var vibrator: Vibrator? = null
     private var lastAt = 0L
@@ -61,22 +53,11 @@ internal object Haptics {
         if (vibrator != null) return
 
         val app = context.applicationContext
-        val prefs = app.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
-
-        enabled = prefs.getBoolean("enabled", true)
-        strength = prefs.getInt("strength", 1).coerceIn(0, 2)
         vibrator = try {
             app.getSystemService(VibratorManager::class.java)?.defaultVibrator
         } catch (_: Exception) {
             null
         }
-    }
-
-    fun save(context: Context) {
-        context.applicationContext.getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit()
-            .putBoolean("enabled", enabled)
-            .putInt("strength", strength)
-            .apply()
     }
 
     fun tick() = perform(HapticKind.TICK)
@@ -88,7 +69,7 @@ internal object Haptics {
     fun perform(kind: HapticKind) {
         val device = vibrator ?: return
 
-        if (!enabled || !device.hasVibrator()) return
+        if (!device.hasVibrator()) return
 
         // Быстрая прокрутка по буквам не должна превращаться в сплошное жужжание.
         val now = SystemClock.elapsedRealtime()
@@ -97,7 +78,7 @@ internal object Haptics {
 
         lastAt = now
 
-        val effectId = when (hapticLevelFor(kind, strength)) {
+        val effectId = when (hapticLevelFor(kind, 1)) {
             HapticLevel.TICK -> VibrationEffect.EFFECT_TICK
             HapticLevel.CLICK -> VibrationEffect.EFFECT_CLICK
             HapticLevel.HEAVY -> VibrationEffect.EFFECT_HEAVY_CLICK
@@ -109,8 +90,12 @@ internal object Haptics {
             if (Build.VERSION.SDK_INT >= 33) {
                 device.vibrate(effect, VibrationAttributes.createForUsage(VibrationAttributes.USAGE_TOUCH))
             } else {
+                // До Android 13 настройка телефона учитывается по назначению звука «системные сигналы».
                 @Suppress("DEPRECATION")
-                device.vibrate(effect)
+                device.vibrate(
+                    effect,
+                    AudioAttributes.Builder().setUsage(AudioAttributes.USAGE_ASSISTANCE_SONIFICATION).build()
+                )
             }
         } catch (_: Exception) {
             // Устройство не поддерживает эффект: отклик просто не воспроизводится.

@@ -108,7 +108,7 @@ internal fun CrossfadeController.fadeStep(): Long {
     }
 
     // Прогресс не откатывается назад: позиция плеера после перебуферизации может сдвинуться на десятки мс.
-    val progress = maxOf(lastFadeProgress, player.currentPosition.toFloat() / fadeWindowMs.toFloat())
+    val progress = maxOf(lastFadeProgress, (player.currentPosition - ghostStartMs).coerceAtLeast(0L).toFloat() / fadeWindowMs.toFloat())
 
     // Уходящий трек закончился раньше конца кривой: входящий не добирает громкость скачком (раньше он
     // прыгал, например, с 0.67 до 1.0 за один шаг), а за EARLY_RAMP_MS плавно доходит до полной.

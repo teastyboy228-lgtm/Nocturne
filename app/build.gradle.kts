@@ -22,8 +22,8 @@ android {
         applicationId = "com.shadow.nocturne"
         minSdk = 31
         targetSdk = 37
-        versionCode = 81
-        versionName = "1.81"
+        versionCode = 87
+        versionName = "1.87"
     }
 
     // Без keystore.properties (например, у того, кто скачал репозиторий) подпись остаётся отладочной.
